@@ -80,7 +80,9 @@ class LoggedRobot(IterativeRobotBase):
                 else:
                     hal.updateNotifierAlarm(self.notifier, int(self._nextCycleUs))
 
-                    currentTimeOrStopped, status = hal.waitForNotifierAlarm(self.notifier)
+                    currentTimeOrStopped, status = hal.waitForNotifierAlarm(
+                        self.notifier
+                    )
                     if currentTimeOrStopped == 0:
                         break
                 self._nextCycleUs += self._periodUs
