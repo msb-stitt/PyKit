@@ -115,7 +115,7 @@ class WPILOGWriter(LogDataReciever):
         self.timestampId = self.log.start(
             self.timestampKey,
             LogValue.LoggableType.Integer.getWPILOGType(),
-            wpilogconstants.entryMetadata,
+            wpilogconstants.entryMetadataUnits.replace("$UNITSTR", "nanoseconds"),
             0,
         )
         self.lastTable = LogTable(0)
@@ -225,8 +225,7 @@ class WPILOGWriter(LogDataReciever):
 
                     self.filename = filename
 
-        # WPILib 2027's DataLog takes record times in nanoseconds; PyKit's are microseconds
-        timestampNs = table.getTimestamp() * 1000
+        timestampNs = table.getTimestamp()
 
         # Write timestamp entry
         self.log.append_integer(self.timestampId, table.getTimestamp(), timestampNs)

@@ -9,11 +9,11 @@ from dataclasses import dataclass
 
 import wpilib
 
+from robots import startLogger
+
 from pykit.autolog import autolog
 from pykit.loggedrobot import LoggedRobot
 from pykit.logger import Logger
-from pykit.wpilog.wpilogreader import WPILOGReader
-from pykit.wpilog.wpilogwriter import WPILOGWriter
 
 
 @autolog
@@ -30,11 +30,7 @@ class ReplayRobot(LoggedRobot):
         self.inputs = SensorInputs()
         self.sensorTicks = 0
         self.gamepad = wpilib.DriverStation.get_generic_hid(0)
-        if replayOf is not None:
-            self.useTiming = False
-            Logger.setReplaySource(WPILOGReader(replayOf))
-        Logger.addDataReciever(WPILOGWriter(log))
-        Logger.start()
+        startLogger(self, log, replayOf)
         # The simulation's clock starts at the computer's, so the robot records time from its start
         self.startS = wpilib.Timer.get_timestamp()
 

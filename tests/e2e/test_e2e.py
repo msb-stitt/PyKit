@@ -41,7 +41,9 @@ def test_scenario_matches_advantagekit(name: str, tmp_path: Path):
 
 
 def test_record_times_are_the_logged_timestamps(tmp_path: Path):
-    """WPILib 2027's DataLog takes and gives record times in nanoseconds."""
+    """PyKit's timestamps are nanoseconds, as AdvantageKit's are, and WPILib 2027's DataLog holds a
+    record's time to the microsecond: each is its cycle's timestamp cut to whole microseconds.
+    """
     scenario = json.loads((E2E / "scenarios" / "replay_drive.json").read_text())
     log = tmp_path / "replay_drive.wpilog"
     runner.run(scenario, str(log))
@@ -51,8 +53,8 @@ def test_record_times_are_the_logged_timestamps(tmp_path: Path):
         if not record.is_control() and record.get_entry() == timestampEntry(str(log))
     ]
     assert len(timestamps) > 1
-    for recordTime, timestampUs in timestamps:
-        assert recordTime == timestampUs * 1000
+    for recordTime, timestamp in timestamps:
+        assert recordTime == timestamp // 1000 * 1000
 
 
 def timestampEntry(log: str) -> int:
@@ -87,14 +89,20 @@ def comparable(entries: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """The entries with their metadata read as JSON, where it is JSON, and a source of PyKit taken
     for AdvantageKit's: each library names itself as the log's source."""
     for entry in entries.values():
-        try:
-            metadata = json.loads(entry["metadata"])
-        except json.JSONDecodeError:
-            continue
-        if isinstance(metadata, dict) and metadata.get("source") == "PyKit":
-            metadata["source"] = "AdvantageKit"
-        entry["metadata"] = metadata
+        entry["metadata"] = _comparableMetadata(entry["metadata"])
+        for change in entry.get("metadataChanges", []):
+            change[1] = _comparableMetadata(change[1])
     return entries
+
+
+def _comparableMetadata(metadata: str) -> Any:
+    try:
+        parsed = json.loads(metadata)
+    except json.JSONDecodeError:
+        return metadata
+    if isinstance(parsed, dict) and parsed.get("source") == "PyKit":
+        parsed["source"] = "AdvantageKit"
+    return parsed
 
 
 def first_difference(

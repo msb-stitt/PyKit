@@ -24,7 +24,9 @@ from wpilib import POVDirection, RobotController
 from wpilib.simulation import DriverStationSim
 
 from robots.drive import DriveRobot
+from robots import values
 from robots.replay import ReplayRobot
+from robots.values import ValuesRobot
 
 from pykit.loggedrobot import LoggedRobot
 from pykit.logger import Logger
@@ -34,6 +36,7 @@ PERIOD = 0.02
 ROBOTS: dict[str, Callable[[str, str | None], LoggedRobot]] = {
     "drive": DriveRobot,
     "replay": ReplayRobot,
+    "values": ValuesRobot,
 }
 NO_ALARM = 2**63 - 1
 MAX_NOTIFIERS = 16
@@ -73,6 +76,8 @@ def run(scenario: dict[str, Any], log: str) -> None:
     DriverStationSim.set_enabled(False)
     DriverStationSim.notify_new_data()
 
+    for key, value in scenario.get("metadata", {}).items():
+        Logger.recordMetadata(key, value)
     robot = ROBOTS[scenario["robot"]](log, None)
     thread = threading.Thread(target=robot.start_competition, daemon=True)
     thread.start()
@@ -85,7 +90,7 @@ def run(scenario: dict[str, Any], log: str) -> None:
 
     try:
         for step in scenario["steps"]:
-            {"run": _run, "joystick": _joystick}[step["op"]](step)
+            {"run": _run, "joystick": _joystick, "output": _output}[step["op"]](step)
     finally:
         robot.end_competition()
         thread.join(10)
@@ -118,6 +123,12 @@ def _run(step: dict[str, Any]) -> None:
         _awaitCycleEnd()
         DriverStationSim.notify_new_data()
         wpilib.simulation.step_timing(PERIOD)
+
+
+def _output(step: dict[str, Any]) -> None:
+    """Gives the values robot an output to record on its next cycle."""
+    _awaitCycleEnd()
+    values.PENDING.put(step)
 
 
 def _awaitCycleEnd() -> None:

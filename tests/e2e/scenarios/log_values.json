@@ -1,0 +1,364 @@
+{
+ "about": "The values robot records each output type both libraries have: a first value, the same again, a change, numbers JSON cannot hold, a unit changed, an empty array after a full one, a key given a second type and a struct key a second struct, which both refuse, and metadata. Written by hand. The Rotation2d schema is not compared: AdvantageKit's system stats log one at the first cycle, for the IMU's yaw.",
+ "robot": "values",
+ "metadata": {
+  "Project": "PyKit e2e",
+  "Empty": ""
+ },
+ "compare": [
+  "/RealOutputs/V/",
+  "/RealMetadata/",
+  "/.schema/struct:Pose2d",
+  "/.schema/struct:Translation2d",
+  "/Timestamp"
+ ],
+ "steps": [
+  {
+   "op": "run",
+   "seconds": 0.04,
+   "enabled": false
+  },
+  {
+   "op": "output",
+   "key": "V/Bool",
+   "type": "boolean",
+   "value": true
+  },
+  {
+   "op": "output",
+   "key": "V/Int",
+   "type": "integer",
+   "value": 42
+  },
+  {
+   "op": "output",
+   "key": "V/IntMax",
+   "type": "integer",
+   "value": 9223372036854775807
+  },
+  {
+   "op": "output",
+   "key": "V/IntMin",
+   "type": "integer",
+   "value": -9223372036854775808
+  },
+  {
+   "op": "output",
+   "key": "V/Double",
+   "type": "double",
+   "value": 1.5
+  },
+  {
+   "op": "output",
+   "key": "V/Meters",
+   "type": "double",
+   "value": 2.25,
+   "unit": "meters"
+  },
+  {
+   "op": "output",
+   "key": "V/Text",
+   "type": "string",
+   "value": "héllo, wörld ✓"
+  },
+  {
+   "op": "output",
+   "key": "V/EmptyText",
+   "type": "string",
+   "value": ""
+  },
+  {
+   "op": "output",
+   "key": "V/Raw",
+   "type": "raw",
+   "value": "00ff7f80"
+  },
+  {
+   "op": "output",
+   "key": "V/Bools",
+   "type": "boolean[]",
+   "value": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Ints",
+   "type": "integer[]",
+   "value": [
+    1,
+    -2,
+    9223372036854775807
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Doubles",
+   "type": "double[]",
+   "value": [
+    0.5,
+    "-0.0",
+    "NaN",
+    "Infinity"
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Texts",
+   "type": "string[]",
+   "value": [
+    "a",
+    "",
+    "ü"
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Pose",
+   "type": "Pose2d",
+   "value": [
+    1.0,
+    2.0,
+    0.5
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Poses",
+   "type": "Pose2d[]",
+   "value": [
+    [
+     1.0,
+     2.0,
+     0.5
+    ],
+    [
+     -3.0,
+     0.25,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Translation",
+   "type": "Translation2d",
+   "value": [
+    0.1,
+    -0.2
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Rotation",
+   "type": "Rotation2d",
+   "value": 3.0
+  },
+  {
+   "op": "output",
+   "key": "V/Nested/A/B",
+   "type": "double",
+   "value": 7.0
+  },
+  {
+   "op": "run",
+   "seconds": 0.04,
+   "enabled": false
+  },
+  {
+   "op": "output",
+   "key": "V/Bool",
+   "type": "boolean",
+   "value": true
+  },
+  {
+   "op": "output",
+   "key": "V/Int",
+   "type": "integer",
+   "value": 42
+  },
+  {
+   "op": "output",
+   "key": "V/Double",
+   "type": "double",
+   "value": 1.5
+  },
+  {
+   "op": "output",
+   "key": "V/Text",
+   "type": "string",
+   "value": "héllo, wörld ✓"
+  },
+  {
+   "op": "output",
+   "key": "V/Doubles",
+   "type": "double[]",
+   "value": [
+    0.5,
+    "-0.0",
+    "NaN",
+    "Infinity"
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Pose",
+   "type": "Pose2d",
+   "value": [
+    1.0,
+    2.0,
+    0.5
+   ]
+  },
+  {
+   "op": "run",
+   "seconds": 0.04,
+   "enabled": false
+  },
+  {
+   "op": "output",
+   "key": "V/Bool",
+   "type": "boolean",
+   "value": false
+  },
+  {
+   "op": "output",
+   "key": "V/Int",
+   "type": "integer",
+   "value": -7
+  },
+  {
+   "op": "output",
+   "key": "V/Double",
+   "type": "double",
+   "value": "-0.0"
+  },
+  {
+   "op": "output",
+   "key": "V/Text",
+   "type": "string",
+   "value": "bye"
+  },
+  {
+   "op": "output",
+   "key": "V/Raw",
+   "type": "raw",
+   "value": ""
+  },
+  {
+   "op": "output",
+   "key": "V/Bools",
+   "type": "boolean[]",
+   "value": []
+  },
+  {
+   "op": "output",
+   "key": "V/Ints",
+   "type": "integer[]",
+   "value": []
+  },
+  {
+   "op": "output",
+   "key": "V/Doubles",
+   "type": "double[]",
+   "value": []
+  },
+  {
+   "op": "output",
+   "key": "V/Texts",
+   "type": "string[]",
+   "value": []
+  },
+  {
+   "op": "output",
+   "key": "V/Poses",
+   "type": "Pose2d[]",
+   "value": []
+  },
+  {
+   "op": "output",
+   "key": "V/Pose",
+   "type": "Pose2d",
+   "value": [
+    -1.0,
+    "-0.0",
+    3.141592653589793
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Nested/A/B",
+   "type": "double",
+   "value": "NaN"
+  },
+  {
+   "op": "run",
+   "seconds": 0.04,
+   "enabled": false
+  },
+  {
+   "op": "output",
+   "key": "V/Double",
+   "type": "double",
+   "value": 0.0
+  },
+  {
+   "op": "output",
+   "key": "V/Nested/A/B",
+   "type": "double",
+   "value": "NaN"
+  },
+  {
+   "op": "output",
+   "key": "V/Meters",
+   "type": "double",
+   "value": 2.25,
+   "unit": "inches"
+  },
+  {
+   "op": "output",
+   "key": "V/Int",
+   "type": "string",
+   "value": "not a number"
+  },
+  {
+   "op": "output",
+   "key": "V/Pose",
+   "type": "Translation2d",
+   "value": [
+    5.0,
+    5.0
+   ]
+  },
+  {
+   "op": "output",
+   "key": "V/Double",
+   "type": "double",
+   "value": "-Infinity"
+  },
+  {
+   "op": "run",
+   "seconds": 0.04,
+   "enabled": false
+  },
+  {
+   "op": "output",
+   "key": "V/Meters",
+   "type": "double",
+   "value": 3.0
+  },
+  {
+   "op": "output",
+   "key": "V/Double",
+   "type": "double",
+   "value": 5e-324
+  },
+  {
+   "op": "run",
+   "seconds": 0.04,
+   "enabled": false
+  }
+ ]
+}

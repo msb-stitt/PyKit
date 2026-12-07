@@ -106,11 +106,9 @@ class WPILOGReader(LogReplaySource):
                         else:
                             keepLogging = True  # we still have a timestamp, just need to wait until next iter
                             break
-                    elif (
-                        self.timestamp is not None
-                        # WPILib 2027 gives record times in nanoseconds; PyKit's are microseconds
-                        and record.get_timestamp() // 1000 == self.timestamp
-                    ):
+                    elif self.timestamp is not None:
+                        # Each record after a timestamp is its cycle's, as AdvantageKit's
+                        # reader takes it; a record's own time is held only to the microsecond
                         entry = entry[1:]
                         if entry.startswith("ReplayOutputs"):
                             continue

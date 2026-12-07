@@ -196,8 +196,7 @@ class Logger:
                     # If sys streams are missing or recorder construction failed
                     pass
 
-            # WPILib 2027 takes the time in nanoseconds
-            RobotController.set_time_source(lambda: cls.getTimestamp() * 1000)
+            RobotController.set_time_source(cls.getTimestamp)
             cls.periodicBeforeUser()
 
     @classmethod
@@ -243,10 +242,13 @@ class Logger:
         """
         Returns the current timestamp for logging.
         In replay mode, it gets the timestamp from the log entry.
-        In normal mode, it gets the current FPGA timestamp.
+        In normal mode, it gets the cycle's timestamp, or the monotonic time while the logger is
+        not running, as AdvantageKit's does.
 
-        :return: The current timestamp in microseconds.
+        :return: The current timestamp in nanoseconds.
         """
+        if not cls.running:
+            return RobotController.get_monotonic_time()
         return cls.entry.getTimestamp()
 
     @classmethod
@@ -259,10 +261,10 @@ class Logger:
         stop = False
         cls.cycleCount += 1
         if cls.running:
-            entryUpdateStart = RobotController.get_monotonic_time() // 1000
+            entryUpdateStart = RobotController.get_monotonic_time()
             if not cls.isReplay():
                 # Normal mode: set current timestamp
-                cls.entry.setTimestamp((RobotController.get_monotonic_time() // 1000))
+                cls.entry.setTimestamp(RobotController.get_monotonic_time())
             else:
                 # Replay mode: load next timestamped data from log
                 rs = cls.replaySource
@@ -274,30 +276,31 @@ class Logger:
                         )
                     stop = True
 
-            dsStart = RobotController.get_monotonic_time() // 1000
+            dsStart = RobotController.get_monotonic_time()
             # In replay mode, simulate driver station inputs from log
             if cls.isReplay():
                 LoggedDriverStation.loadFromTable(
                     cls.entry.getSubTable("DriverStation")
                 )
-            dashboardInputStart = RobotController.get_monotonic_time() // 1000
+            dashboardInputStart = RobotController.get_monotonic_time()
 
             # Update dashboard inputs (choosers, etc.)
             for dashInput in cls.dashboardInputs:
                 dashInput.periodic()
 
-            dashboardInputEnd = RobotController.get_monotonic_time() // 1000
+            dashboardInputEnd = RobotController.get_monotonic_time()
 
             cls.recordOutput(
-                "Logger/EntryUpdateMS", (dsStart - entryUpdateStart) / 1000.0
+                "Logger/EntryUpdateMS", (dsStart - entryUpdateStart) / 1_000_000.0
             )
             if cls.isReplay():
                 cls.recordOutput(
-                    "Logger/DriverStationMS", (dashboardInputStart - dsStart) / 1000.0
+                    "Logger/DriverStationMS",
+                    (dashboardInputStart - dsStart) / 1_000_000.0,
                 )
             cls.recordOutput(
                 "Logger/DashboardInputsMS",
-                (dashboardInputEnd - dashboardInputStart) / 1000.0,
+                (dashboardInputEnd - dashboardInputStart) / 1_000_000.0,
             )
         return stop
 
@@ -308,32 +311,32 @@ class Logger:
         This method finalizes the log entry for the current cycle by recording outputs,
         performance data, and then sends the log table to all registered receivers.
 
-        :param userCodeLength: The execution time of the user's code in microseconds.
-        :param periodicBeforeLength: The execution time of the `periodicBeforeUser` method in microseconds.
+        :param userCodeLength: The execution time of the user's code in nanoseconds.
+        :param periodicBeforeLength: The execution time of the `periodicBeforeUser` method in nanoseconds.
         """
         if cls.running:
-            dsStart = RobotController.get_monotonic_time() // 1000
+            dsStart = RobotController.get_monotonic_time()
             # In normal mode, save driver station state to log
             if not cls.isReplay():
                 LoggedDriverStation.saveToTable(cls.entry.getSubTable("DriverStation"))
-            systemStart = RobotController.get_monotonic_time() // 1000
+            systemStart = RobotController.get_monotonic_time()
             if not cls.isReplay():
                 LoggedSystemStats.saveToTable(cls.entry.getSubTable("SystemStats"))
                 LoggedPowerDistribution.getInstance().saveToTable(
                     cls.entry.getSubTable("PowerDistribution")
                 )
-            autoLogStart = RobotController.get_monotonic_time() // 1000
+            autoLogStart = RobotController.get_monotonic_time()
             # Publish all auto-logged outputs
             AutoLogOutputManager.publish_all(cls.outputTable)
-            alertLogStart = RobotController.get_monotonic_time() // 1000
+            alertLogStart = RobotController.get_monotonic_time()
             AlertLogger.periodic(cls.outputTable)
-            alertLogEnd = RobotController.get_monotonic_time() // 1000
+            alertLogEnd = RobotController.get_monotonic_time()
             if not cls.isReplay():
                 cls.recordOutput(
-                    "Logger/DriverStationMS", (systemStart - dsStart) / 1000.0
+                    "Logger/DriverStationMS", (systemStart - dsStart) / 1_000_000.0
                 )
                 cls.recordOutput(
-                    "Logger/SystemStatsMS", (autoLogStart - systemStart) / 1000.0
+                    "Logger/SystemStatsMS", (autoLogStart - systemStart) / 1_000_000.0
                 )
                 # Log all auto-logged inputs
                 for logged_input in AutoLogInputManager.getInputs():
@@ -343,20 +346,21 @@ class Logger:
                     )
 
             cls.recordOutput(
-                "Logger/AutoLogOutputMS", (alertLogStart - autoLogStart) / 1000.0
+                "Logger/AutoLogOutputMS", (alertLogStart - autoLogStart) / 1_000_000.0
             )
             cls.recordOutput(
-                "Logger/AlertLoggerMS", (alertLogEnd - alertLogStart) / 1000.0
+                "Logger/AlertLoggerMS", (alertLogEnd - alertLogStart) / 1_000_000.0
             )
-            cls.recordOutput("LoggedRobot/UserCodeMS", userCodeLength / 1000.0)
+            cls.recordOutput("LoggedRobot/UserCodeMS", userCodeLength / 1_000_000.0)
             periodicAfterLength = alertLogEnd - dsStart
             cls.recordOutput(
                 "LoggedRobot/LogPeriodicMS",
-                (periodicBeforeLength + periodicAfterLength) / 1000.0,
+                (periodicBeforeLength + periodicAfterLength) / 1_000_000.0,
             )
             cls.recordOutput(
                 "LoggedRobot/FullCycleMS",
-                (periodicBeforeLength + userCodeLength + periodicAfterLength) / 1000.0,
+                (periodicBeforeLength + userCodeLength + periodicAfterLength)
+                / 1_000_000.0,
             )
 
             # Send log table to all receivers (file writer, NetworkTables, etc.)

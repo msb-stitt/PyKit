@@ -1,0 +1,120 @@
+{
+  "log" : {
+    "/.schema/struct:Pose2d" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, "5472616e736c6174696f6e3264207472616e736c6174696f6e3b526f746174696f6e326420726f746174696f6e" ] ],
+      "type" : "structschema"
+    },
+    "/.schema/struct:Translation2d" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, "646f75626c6520783b646f75626c652079" ] ],
+      "type" : "structschema"
+    },
+    "/RealMetadata/Empty" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/RealMetadata/Project" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "PyKit e2e" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/V/Bool" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, true ], [ 140000000, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/V/Bools" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, [ true, false, true ] ], [ 140000000, [ ] ] ],
+      "type" : "boolean[]"
+    },
+    "/RealOutputs/V/Double" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, 1.5 ], [ 140000000, -0.0 ], [ 180000000, "-Infinity" ], [ 220000000, 4.9E-324 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/V/Doubles" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, [ 0.5, -0.0, "NaN", "Infinity" ] ], [ 140000000, [ ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/V/EmptyText" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, "" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/V/Int" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, 42 ], [ 140000000, -7 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/V/IntMax" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, 9223372036854775807 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/V/IntMin" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, -9223372036854775808 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/V/Ints" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, [ 1, -2, 9223372036854775807 ] ], [ 140000000, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/RealOutputs/V/Meters" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"meters\"}",
+      "metadataChanges" : [ [ 180000000, "{\"source\":\"AdvantageKit\",\"unit\":\"inches\"}" ] ],
+      "records" : [ [ 60000000, 2.25 ], [ 180000000, 2.25 ], [ 220000000, 3.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/V/Nested/A/B" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, 7.0 ], [ 140000000, "NaN" ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/V/Pose" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, [ 1.0, 2.0, 0.5 ] ], [ 140000000, [ -1.0, -0.0, 3.141592653589793 ] ] ],
+      "type" : "struct:Pose2d"
+    },
+    "/RealOutputs/V/Poses" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, [ [ 1.0, 2.0, 0.5 ], [ -3.0, 0.25, -1.0 ] ] ], [ 140000000, [ ] ] ],
+      "type" : "struct:Pose2d[]"
+    },
+    "/RealOutputs/V/Raw" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, "00ff7f80" ], [ 140000000, "" ] ],
+      "type" : "raw"
+    },
+    "/RealOutputs/V/Rotation" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, [ 3.0 ] ] ],
+      "type" : "struct:Rotation2d"
+    },
+    "/RealOutputs/V/Text" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, "héllo, wörld ✓" ], [ 140000000, "bye" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/V/Texts" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, [ "a", "", "ü" ] ], [ 140000000, [ ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/V/Translation" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 60000000, [ 0.1, -0.2 ] ] ],
+      "type" : "struct:Translation2d"
+    },
+    "/Timestamp" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"nanoseconds\"}",
+      "records" : [ [ 0, 0 ], [ 0, 0 ], [ 20000000, 20000000 ], [ 40000000, 40000000 ], [ 60000000, 60000000 ], [ 80000000, 80000000 ], [ 100000000, 100000000 ], [ 120000000, 120000000 ], [ 140000000, 140000000 ], [ 160000000, 160000000 ], [ 180000000, 180000000 ], [ 200000000, 200000000 ], [ 220000000, 220000000 ], [ 240000000, 240000000 ] ],
+      "type" : "int64"
+    }
+  }
+}

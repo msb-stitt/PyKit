@@ -19,7 +19,7 @@ class LogTable:
         """
         Initializes a new LogTable.
 
-        :param timestamp: The timestamp for the log entries in this table, in microseconds.
+        :param timestamp: The timestamp for the log entries in this table, in nanoseconds.
         :param prefix: The prefix for all keys in this table.
         """
         self._timestamp = timestamp
@@ -47,7 +47,7 @@ class LogTable:
         """
         Returns the timestamp of the log table.
 
-        :return: The timestamp in microseconds.
+        :return: The timestamp in nanoseconds.
         """
         return self._timestamp
 
@@ -55,7 +55,7 @@ class LogTable:
         """
         Sets the timestamp of the log table.
 
-        :param timestamp: The new timestamp in microseconds.
+        :param timestamp: The new timestamp in nanoseconds.
         """
         self._timestamp = timestamp
 

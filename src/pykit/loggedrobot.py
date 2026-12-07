@@ -49,10 +49,10 @@ class LoggedRobot(IterativeRobotBase):
         Logger.startReciever()
 
         # Robot init methods, as AdvantageKit's LoggedRobot runs them
-        initStart = RobotController.get_monotonic_time() // 1000
+        initStart = RobotController.get_monotonic_time()
         if self.is_simulation():
             self.simulation_init()
-        initEnd = RobotController.get_monotonic_time() // 1000
+        initEnd = RobotController.get_monotonic_time()
 
         # Save data from the init cycle
         Logger.periodicAfterUser(initEnd - initStart, 0)
@@ -74,15 +74,15 @@ class LoggedRobot(IterativeRobotBase):
                 nextCycleNs += self._periodNs
 
             # Run logger pre-user code (load inputs from log or sensors)
-            periodicBeforeStart = RobotController.get_monotonic_time() // 1000
+            periodicBeforeStart = RobotController.get_monotonic_time()
             if Logger.periodicBeforeUser():
                 # The replay reached its log's end, where AdvantageKit's Logger ends too
                 break
 
             # Execute user periodic code and measure timing
-            userCodeStart = RobotController.get_monotonic_time() // 1000
+            userCodeStart = RobotController.get_monotonic_time()
             self._loop_func()
-            userCodeEnd = RobotController.get_monotonic_time() // 1000
+            userCodeEnd = RobotController.get_monotonic_time()
 
             # Run logger post-user code (save outputs to log)
             Logger.periodicAfterUser(

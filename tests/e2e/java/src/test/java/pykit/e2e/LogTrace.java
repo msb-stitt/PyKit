@@ -14,8 +14,9 @@ import org.wpilib.datalog.DataLogRecord;
 
 /**
  * A log decoded for comparison: each entry whose name starts with one of the given prefixes, by
- * name, with its type, its metadata and its records, each a timestamp and a value. A timestamp is
- * from the log's first data record, since the simulation's clock starts at the computer's.
+ * name, with its type, its metadata, each change to its metadata with its timestamp, and its
+ * records, each a timestamp and a value. A timestamp is from the log's first record's, and a
+ * /Timestamp value from its first, since the simulation's clock starts at the computer's.
  * tests/e2e/logtrace.py decodes PyKit's logs the same way.
  */
 final class LogTrace {
@@ -27,12 +28,17 @@ final class LogTrace {
     Map<Integer, Map<String, Object>> byId = new HashMap<>();
     Map<String, Map<String, Object>> trace = new TreeMap<>();
     Long base = null;
+    Long timestampBase = null;
+    int timestampId = -1;
     for (DataLogRecord record : new DataLogReader(path)) {
       if (base == null && !record.isControl()) {
         base = record.getTimestamp();
       }
       if (record.isStart()) {
         DataLogRecord.StartRecordData start = record.getStartData();
+        if (start.name.equals("/Timestamp")) {
+          timestampId = start.entry;
+        }
         if (prefixes.stream().anyMatch(start.name::startsWith)) {
           Map<String, Object> entry = new TreeMap<>();
           entry.put("type", start.type);
@@ -44,14 +50,24 @@ final class LogTrace {
       } else if (record.isSetMetadata()) {
         DataLogRecord.MetadataRecordData data = record.getSetMetadataData();
         if (byId.containsKey(data.entry)) {
-          byId.get(data.entry).put("metadata", data.metadata);
+          @SuppressWarnings("unchecked")
+          List<List<Object>> changes =
+              (List<List<Object>>)
+                  byId.get(data.entry).computeIfAbsent("metadataChanges", k -> new ArrayList<>());
+          changes.add(List.of(record.getTimestamp() - base, data.metadata));
         }
       } else if (!record.isControl() && byId.containsKey(record.getEntry())) {
         Map<String, Object> entry = byId.get(record.getEntry());
         @SuppressWarnings("unchecked")
         List<List<Object>> records = (List<List<Object>>) entry.get("records");
-        records.add(
-            List.of(record.getTimestamp() - base, value(record, (String) entry.get("type"))));
+        Object value = value(record, (String) entry.get("type"));
+        if (record.getEntry() == timestampId) {
+          if (timestampBase == null) {
+            timestampBase = (Long) value;
+          }
+          value = (Long) value - timestampBase;
+        }
+        records.add(List.of(record.getTimestamp() - base, value));
       }
     }
     return trace;

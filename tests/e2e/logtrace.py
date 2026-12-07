@@ -1,8 +1,9 @@
 """A log decoded for comparison, as java/src/test/java/pykit/e2e/LogTrace.java decodes one.
 
-Each entry whose name starts with one of the given prefixes, by name, with its type, its metadata
-and its records, each a timestamp and a value. A timestamp is from the log's first data record,
-since the simulation's clock starts at the computer's.
+Each entry whose name starts with one of the given prefixes, by name, with its type, its metadata,
+each change to its metadata with its timestamp, and its records, each a timestamp and a value. A
+timestamp is from the log's first data record's, and a /Timestamp value from its first, since the
+simulation's clock starts at the computer's.
 """
 
 import math
@@ -25,11 +26,15 @@ def decode(path: str, prefixes: list[str]) -> dict[str, dict[str, Any]]:
     byId: dict[int, dict[str, Any]] = {}
     trace: dict[str, dict[str, Any]] = {}
     base = None
+    timestampBase = None
+    timestampId = -1
     for record in DataLogReader(path):
         if base is None and not record.is_control():
             base = record.get_timestamp()
         if record.is_start():
             start = record.get_start_data()
+            if start.name == "/Timestamp":
+                timestampId = start.entry
             if any(start.name.startswith(p) for p in prefixes):
                 entry = {"type": start.type, "metadata": start.metadata, "records": []}
                 byId[start.entry] = entry
@@ -37,12 +42,17 @@ def decode(path: str, prefixes: list[str]) -> dict[str, dict[str, Any]]:
         elif record.is_set_metadata():
             data = record.get_set_metadata_data()
             if data.entry in byId:
-                byId[data.entry]["metadata"] = data.metadata
+                byId[data.entry].setdefault("metadataChanges", []).append(
+                    [record.get_timestamp() - base, data.metadata]
+                )
         elif not record.is_control() and record.get_entry() in byId:
             entry = byId[record.get_entry()]
-            entry["records"].append(
-                [record.get_timestamp() - base, _value(record, entry["type"])]
-            )
+            value = _value(record, entry["type"])
+            if record.get_entry() == timestampId:
+                if timestampBase is None:
+                    timestampBase = value
+                value -= timestampBase
+            entry["records"].append([record.get_timestamp() - base, value])
     return dict(sorted(trace.items()))
 
 

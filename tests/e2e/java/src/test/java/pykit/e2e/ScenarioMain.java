@@ -12,6 +12,7 @@ import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Path;
 import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.driverstation.POVDirection;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.RobotMode;
@@ -20,6 +21,7 @@ import org.wpilib.simulation.SimHooks;
 import org.wpilib.system.RobotController;
 import pykit.e2e.robots.DriveRobot;
 import pykit.e2e.robots.ReplayRobot;
+import pykit.e2e.robots.ValuesRobot;
 
 /**
  * Runs one scenario's robot in this JVM, on WPILib's simulated time, logging to the given file.
@@ -48,10 +50,14 @@ public final class ScenarioMain {
     DriverStationSim.setEnabled(false);
     DriverStationSim.notifyNewData();
 
+    if (scenario.has("metadata")) {
+      scenario.get("metadata").properties().forEach(m -> Logger.recordMetadata(m.getKey(), m.getValue().asText()));
+    }
     LoggedRobot robot =
         switch (scenario.get("robot").asText()) {
           case "replay" -> new ReplayRobot(log, replayOf);
           case "drive" -> new DriveRobot(log, replayOf);
+          case "values" -> new ValuesRobot(log, replayOf);
           default -> throw new IllegalArgumentException(scenario.get("robot").asText());
         };
     Thread thread = new Thread(robot::startCompetition, "robot");
@@ -72,6 +78,10 @@ public final class ScenarioMain {
       switch (step.get("op").asText()) {
         case "run" -> run(step);
         case "joystick" -> joystick(step);
+        case "output" -> {
+          awaitCycleEnd();
+          ValuesRobot.PENDING.add(step);
+        }
         default -> throw new IllegalArgumentException(step.get("op").asText());
       }
     }

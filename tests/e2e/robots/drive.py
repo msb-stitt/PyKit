@@ -8,11 +8,11 @@ from dataclasses import dataclass
 import wpilib
 from wpimath import Pose2d, Rotation2d
 
+from robots import startLogger
+
 from pykit.autolog import autolog
 from pykit.loggedrobot import LoggedRobot
 from pykit.logger import Logger
-from pykit.wpilog.wpilogreader import WPILOGReader
-from pykit.wpilog.wpilogwriter import WPILOGWriter
 
 PERIOD = 0.02  # s, the robot's loop period
 TRACKWIDTH = 0.6  # m, the distance between the wheels
@@ -90,14 +90,8 @@ class DriveRobot(LoggedRobot):
         self.x = 0.0
         self.y = 0.0
         self.heading = 0.0
-        if replayOf is not None:
-            self.useTiming = False
-            Logger.setReplaySource(WPILOGReader(replayOf))
-            self.io = DriveIO()
-        else:
-            self.io = DriveIOSim()
-        Logger.addDataReciever(WPILOGWriter(log))
-        Logger.start()
+        self.io = DriveIO() if replayOf is not None else DriveIOSim()
+        startLogger(self, log, replayOf)
 
     def robot_periodic(self) -> None:
         self.io.updateInputs(self.inputs)
