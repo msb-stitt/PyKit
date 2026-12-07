@@ -1,0 +1,18 @@
+{
+  "about": "The drive robot driven open loop: forward, a curve, a turn in place and a stop, its inputs, pose and voltages compared, and its replay. Written by hand.",
+  "robot": "drive",
+  "compare": ["/Drive/", "/RealOutputs/Drive/"],
+  "replay": ["/Drive/", "/ReplayOutputs/Drive/"],
+  "steps": [
+    {"op": "run", "seconds": 0.2, "enabled": false},
+    {"op": "joystick", "axesAvailable": 3, "buttonsAvailable": 0, "povsAvailable": 0, "axes": {"0": 0.0, "1": -0.5}, "buttons": {}, "povs": {}},
+    {"op": "run", "seconds": 1.0, "enabled": true},
+    {"op": "joystick", "axesAvailable": 3, "buttonsAvailable": 0, "povsAvailable": 0, "axes": {"0": 0.3, "1": -0.5}, "buttons": {}, "povs": {}},
+    {"op": "run", "seconds": 1.0, "enabled": true},
+    {"op": "joystick", "axesAvailable": 3, "buttonsAvailable": 0, "povsAvailable": 0, "axes": {"0": -0.4, "1": 0.0}, "buttons": {}, "povs": {}},
+    {"op": "run", "seconds": 0.6, "enabled": true},
+    {"op": "joystick", "axesAvailable": 3, "buttonsAvailable": 0, "povsAvailable": 0, "axes": {"0": 0.0, "1": 0.0}, "buttons": {}, "povs": {}},
+    {"op": "run", "seconds": 0.5, "enabled": true},
+    {"op": "run", "seconds": 0.2, "enabled": false}
+  ]
+}

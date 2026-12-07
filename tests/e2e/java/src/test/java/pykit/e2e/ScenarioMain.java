@@ -18,6 +18,7 @@ import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 import org.wpilib.system.RobotController;
+import pykit.e2e.robots.DriveRobot;
 import pykit.e2e.robots.ReplayRobot;
 
 /**
@@ -50,6 +51,7 @@ public final class ScenarioMain {
     LoggedRobot robot =
         switch (scenario.get("robot").asText()) {
           case "replay" -> new ReplayRobot(log, replayOf);
+          case "drive" -> new DriveRobot(log, replayOf);
           default -> throw new IllegalArgumentException(scenario.get("robot").asText());
         };
     Thread thread = new Thread(robot::startCompetition, "robot");

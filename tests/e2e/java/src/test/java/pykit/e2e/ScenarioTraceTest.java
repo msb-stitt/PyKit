@@ -57,7 +57,7 @@ class ScenarioTraceTest {
       Path replay = folder.resolve(name + "_replay.wpilog");
       runRobot(scenarioFile.toString(), replay.toString(), log.toString());
       trace.put("replay", LogTrace.decode(replay.toString(), strings(scenario.get("replay"))));
-      assertReplayed(log.toString(), replay.toString());
+      assertReplayed(log.toString(), replay.toString(), strings(scenario.get("replay")));
     }
 
     File traceFile = E2E.resolve("traces").resolve(name + ".json").toFile();
@@ -89,14 +89,19 @@ class ScenarioTraceTest {
   }
 
   /**
-   * Fails unless each output the robot recorded is recorded alike, record for record, by its
-   * replay, but for the log's last cycle, which AdvantageKit's replay ends before; and changes, so
-   * that an output replayed as a constant fails.
+   * Fails unless each output the robot recorded under the replay's prefixes is recorded alike,
+   * record for record, by its replay, but for the log's last cycle, which AdvantageKit's replay
+   * ends before; and changes, so that an output replayed as a constant fails.
    */
-  private static void assertReplayed(String log, String replay) throws Exception {
-    Map<String, Map<String, Object>> recorded = LogTrace.decode(log, List.of("/RealOutputs/Out/"));
-    Map<String, Map<String, Object>> replayed =
-        LogTrace.decode(replay, List.of("/ReplayOutputs/Out/"));
+  private static void assertReplayed(String log, String replay, List<String> prefixes)
+      throws Exception {
+    List<String> outputs =
+        prefixes.stream()
+            .filter(p -> p.startsWith("/ReplayOutputs/"))
+            .map(p -> "/RealOutputs/" + p.substring("/ReplayOutputs/".length()))
+            .toList();
+    Map<String, Map<String, Object>> recorded = LogTrace.decode(log, outputs);
+    Map<String, Map<String, Object>> replayed = LogTrace.decode(replay, List.of("/ReplayOutputs/"));
     assertFalse(recorded.isEmpty());
     for (Map.Entry<String, Map<String, Object>> entry : recorded.entrySet()) {
       String key = entry.getKey().substring("/RealOutputs/".length());

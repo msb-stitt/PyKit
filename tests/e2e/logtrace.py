@@ -6,6 +6,7 @@ since the simulation's clock starts at the computer's.
 """
 
 import math
+import struct
 from typing import Any
 
 from wpilog import DataLogReader, DataLogRecord
@@ -68,7 +69,28 @@ def _value(record: DataLogRecord, entryType: str) -> Any:
             if entryType in ("float[]", "double[]")
             else values
         )
-    return bytes(record.get_raw()).hex()
+    return _struct(entryType, bytes(record.get_raw()))
+
+
+# The doubles of each struct a trace reads as numbers, by its name
+STRUCT_DOUBLES = {"Pose2d": 3, "Translation2d": 2, "Rotation2d": 1}
+
+
+def _struct(entryType: str, raw: bytes) -> Any:
+    """A struct of doubles as its numbers, an array of them as a list of each one's, so that they
+    compare within a tolerance; any other bytes as hex."""
+    name = entryType.removeprefix("struct:").removesuffix("[]")
+    if not entryType.startswith("struct:") or name not in STRUCT_DOUBLES:
+        return raw.hex()
+    size = 8 * STRUCT_DOUBLES[name]
+    structs = [
+        [
+            _number(v)
+            for v in struct.unpack(f"<{STRUCT_DOUBLES[name]}d", raw[i : i + size])
+        ]
+        for i in range(0, len(raw), size)
+    ]
+    return structs if entryType.endswith("[]") else structs[0]
 
 
 def _number(v: float) -> float | str:

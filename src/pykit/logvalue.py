@@ -1,3 +1,4 @@
+import struct
 from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Any, Optional
@@ -124,6 +125,18 @@ class LogValue:
             return self.custom_type
         return self.log_type.getNT4Type()
 
+    def __eq__(self, other: object) -> bool:
+        """Equal as AdvantageKit's LogValue.equals takes two values: of one type, custom type and
+        unit, and each number equal by its bits, so that -0.0 is not 0.0 and NaN is NaN.
+        """
+        if not isinstance(other, LogValue):
+            return NotImplemented
+        return (self.log_type, self.custom_type, self.unit) == (
+            other.log_type,
+            other.custom_type,
+            other.unit,
+        ) and _bits(self.log_type, self.value) == _bits(other.log_type, other.value)
+
     class LoggableType(Enum):
         """Enum for the different types of loggable values."""
 
@@ -178,3 +191,16 @@ class LogValue:
             if typeStr in _NT4_TYPES:
                 return LogValue.LoggableType(_NT4_TYPES.index(typeStr) + 1)
             return LogValue.LoggableType.Raw
+
+
+def _bits(logType: "LogValue.LoggableType", value: Any) -> Any:
+    """A value with each number as its bits, a float's as a 32-bit float's."""
+    if logType is LogValue.LoggableType.Double:
+        return struct.pack("<d", value)
+    if logType is LogValue.LoggableType.Float:
+        return struct.pack("<f", value)
+    if logType is LogValue.LoggableType.DoubleArray:
+        return [struct.pack("<d", v) for v in value]
+    if logType is LogValue.LoggableType.FloatArray:
+        return [struct.pack("<f", v) for v in value]
+    return value

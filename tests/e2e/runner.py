@@ -23,6 +23,7 @@ from hal import RobotMode
 from wpilib import POVDirection, RobotController
 from wpilib.simulation import DriverStationSim
 
+from robots.drive import DriveRobot
 from robots.replay import ReplayRobot
 
 from pykit.loggedrobot import LoggedRobot
@@ -30,7 +31,10 @@ from pykit.logger import Logger
 from pykit.logtable import LogTable
 
 PERIOD = 0.02
-ROBOTS: dict[str, Callable[[str, str | None], LoggedRobot]] = {"replay": ReplayRobot}
+ROBOTS: dict[str, Callable[[str, str | None], LoggedRobot]] = {
+    "drive": DriveRobot,
+    "replay": ReplayRobot,
+}
 NO_ALARM = 2**63 - 1
 MAX_NOTIFIERS = 16
 

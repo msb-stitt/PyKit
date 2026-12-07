@@ -1,6 +1,8 @@
 package pykit.e2e;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -92,8 +94,33 @@ final class LogTrace {
         yield list;
       }
       case "string[]" -> List.of(record.getStringArray());
-      default -> HexFormat.of().formatHex(record.getRaw());
+      default -> struct(type, record.getRaw());
     };
+  }
+
+  /** The doubles of each struct a trace reads as numbers, by its name. */
+  private static final Map<String, Integer> STRUCT_DOUBLES =
+      Map.of("Pose2d", 3, "Translation2d", 2, "Rotation2d", 1);
+
+  /**
+   * A struct of doubles as its numbers, an array of them as a list of each one's, so that they
+   * compare within a tolerance; any other bytes as hex.
+   */
+  private static Object struct(String type, byte[] raw) {
+    String name = type.replace("struct:", "").replace("[]", "");
+    if (!type.startsWith("struct:") || !STRUCT_DOUBLES.containsKey(name)) {
+      return HexFormat.of().formatHex(raw);
+    }
+    ByteBuffer buffer = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
+    List<Object> structs = new ArrayList<>();
+    while (buffer.hasRemaining()) {
+      List<Object> doubles = new ArrayList<>();
+      for (int i = 0; i < STRUCT_DOUBLES.get(name); i++) {
+        doubles.add(number(buffer.getDouble()));
+      }
+      structs.add(doubles);
+    }
+    return type.endsWith("[]") ? structs : structs.get(0);
   }
 
   private static Object number(double v) {

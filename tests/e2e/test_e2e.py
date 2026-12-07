@@ -29,7 +29,7 @@ def test_scenario_matches_advantagekit(name: str, tmp_path: Path):
         replay = tmp_path / f"{name}_replay.wpilog"
         runner.replay(scenario, str(replay), str(log))
         ours["replay"] = logtrace.decode(str(replay), scenario["replay"])
-        assert_replayed(str(log), str(replay))
+        assert_replayed(str(log), str(replay), scenario["replay"])
     ours = {
         part: comparable(json.loads(json.dumps(entries)))
         for part, entries in ours.items()
@@ -63,12 +63,17 @@ def timestampEntry(log: str) -> int:
     raise AssertionError("the log has no /Timestamp")
 
 
-def assert_replayed(log: str, replay: str) -> None:
-    """Fails unless each output the robot recorded is recorded alike, record for record, by its
-    replay, but for the log's last cycle, which AdvantageKit's replay ends before; and changes, so
-    that an output replayed as a constant fails."""
-    recorded = logtrace.decode(log, ["/RealOutputs/Out/"])
-    replayed = logtrace.decode(replay, ["/ReplayOutputs/Out/"])
+def assert_replayed(log: str, replay: str, prefixes: list[str]) -> None:
+    """Fails unless each output the robot recorded under the replay's prefixes is recorded alike,
+    record for record, by its replay, but for the log's last cycle, which AdvantageKit's replay
+    ends before; and changes, so that an output replayed as a constant fails."""
+    outputs = [
+        "/RealOutputs/" + p.removeprefix("/ReplayOutputs/")
+        for p in prefixes
+        if p.startswith("/ReplayOutputs/")
+    ]
+    recorded = logtrace.decode(log, outputs)
+    replayed = logtrace.decode(replay, ["/ReplayOutputs/"])
     assert recorded
     for name, entry in recorded.items():
         key = name.removeprefix("/RealOutputs/")
