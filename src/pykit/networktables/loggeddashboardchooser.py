@@ -1,6 +1,6 @@
 from typing import Callable, Optional, Generic, TypeVar
 
-from wpilib import SendableChooser, SmartDashboard
+import tunables
 from pykit.logger import Logger
 from pykit.logtable import LogTable
 from pykit.networktables.loggednetworkinput import LoggedNetworkInput
@@ -10,7 +10,8 @@ T = TypeVar("T")
 
 class LoggedDashboardChooser(LoggedNetworkInput, Generic[T]):
     """
-    A wrapper for `SendableChooser` that supports logging and replay.
+    A wrapper for `tunables.Selectable`, WPILib 2027's `SendableChooser`, that supports
+    logging and replay.
 
     This class allows for creating a dashboard-configurable chooser
     whose selection can be recorded and replayed.
@@ -21,7 +22,7 @@ class LoggedDashboardChooser(LoggedNetworkInput, Generic[T]):
     previousValue: Optional[str]
     listener: Optional[Callable[[T], None]]
 
-    sendableChooser: SendableChooser
+    sendableChooser: tunables.Selectable[str]
 
     options: dict[str, T] = {}
 
@@ -29,13 +30,13 @@ class LoggedDashboardChooser(LoggedNetworkInput, Generic[T]):
         """
         Initializes the LoggedDashboardChooser.
 
-        :param key: The key to use for publishing the chooser to SmartDashboard.
+        :param key: The key to use for publishing the chooser as a tunable.
         """
         self.key = key
-        self.sendableChooser = SendableChooser()
+        self.sendableChooser = tunables.Selectable()
         self.previousValue = None
         self.listener = None
-        SmartDashboard.putData(key, self.sendableChooser)
+        tunables.add(key, self.sendableChooser)
         self.periodic()
 
         Logger.registerDashboardInput(self)
@@ -47,7 +48,7 @@ class LoggedDashboardChooser(LoggedNetworkInput, Generic[T]):
         :param key: The name of the option shown on the dashboard.
         :param value: The value to be returned when this option is selected.
         """
-        self.sendableChooser.addOption(key, key)
+        self.sendableChooser.add(key, key)
         self.options[key] = value
 
     def setDefaultOption(self, key: str, value: T):
@@ -57,7 +58,7 @@ class LoggedDashboardChooser(LoggedNetworkInput, Generic[T]):
         :param key: The name of the default option.
         :param value: The value to be returned by default.
         """
-        self.sendableChooser.setDefaultOption(key, key)
+        self.sendableChooser.add_default(key, key)
         self.options[key] = value
 
     def getSelected(self) -> Optional[T]:
@@ -76,7 +77,7 @@ class LoggedDashboardChooser(LoggedNetworkInput, Generic[T]):
         """
         # In normal mode, read from NetworkTables; in replay mode, read from log
         if not Logger.isReplay():
-            self.selectedValue = self.sendableChooser.getSelected()
+            self.selectedValue = self.sendableChooser.get_selected() or ""
 
         if self.selectedValue is None:
             self.selectedValue = ""

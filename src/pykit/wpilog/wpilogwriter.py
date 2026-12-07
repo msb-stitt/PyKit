@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from hal import MatchType
 from wpilib import RobotBase, RobotController
-from wpiutil import DataLogWriter
+from wpilog import DataLogWriter
 from pykit.logdatareciever import LogDataReciever
 from pykit.logger import Logger
 from pykit.logtable import LogTable
@@ -15,7 +15,7 @@ from pykit.logvalue import LogValue
 from pykit.wpilog import wpilogconstants
 
 if TYPE_CHECKING:
-    from wpiutil.log import DataLog
+    from wpilog import DataLog
 
 
 ASCOPE_FILENAME = "ascope-log-path.txt"
@@ -61,7 +61,7 @@ class WPILOGWriter(LogDataReciever):
         the filename will be used in determining the location of where to put the log file
         """
         actualPath = (
-            (self.defaultPathSim if RobotBase.isSimulation() else self.defaultPathRio)
+            (self.defaultPathSim if RobotBase.is_simulation() else self.defaultPathRio)
             if path is None
             else path
         )
@@ -135,7 +135,7 @@ class WPILOGWriter(LogDataReciever):
         self.log.flush()
         self.log.stop()
 
-        if RobotBase.isSimulation() and Logger.isReplay():
+        if RobotBase.is_simulation() and Logger.isReplay():
             # open ascope
             fullpath = os.path.join(gettempdir(), ASCOPE_FILENAME)
             if not os.path.exists(gettempdir()):
@@ -164,12 +164,15 @@ class WPILOGWriter(LogDataReciever):
                 if (
                     table.get("DriverStation/DSAttached", False)
                     and table.get("SystemStats/SystemTimeValid", False)
-                ) or RobotBase.isSimulation():
+                ) or RobotBase.is_simulation():
                     if self.dsAttachedTime == 0:
-                        self.dsAttachedTime = RobotController.getFPGATime() / 1e6
+                        self.dsAttachedTime = (
+                            RobotController.get_monotonic_time() // 1000
+                        ) / 1e6
                     elif (
-                        RobotController.getFPGATime() / 1e6 - self.dsAttachedTime
-                    ) > 5 or RobotBase.isSimulation():
+                        (RobotController.get_monotonic_time() // 1000) / 1e6
+                        - self.dsAttachedTime
+                    ) > 5 or RobotBase.is_simulation():
                         self.logDate = datetime.datetime.now()
                 else:
                     self.dsAttachedTime = 0.0
@@ -177,22 +180,22 @@ class WPILOGWriter(LogDataReciever):
                 matchType: MatchType
                 match table.get("DriverStation/MatchType", 0):
                     case 1:
-                        matchType = MatchType.practice
+                        matchType = MatchType.PRACTICE
                     case 2:
-                        matchType = MatchType.qualification
+                        matchType = MatchType.QUALIFICATION
                     case 3:
-                        matchType = MatchType.elimination
+                        matchType = MatchType.ELIMINATION
                     case _:
-                        matchType = MatchType.none
+                        matchType = MatchType.NONE
 
                 # Build match text prefix (p/q/e + match number)
-                if self.logMatchText == "" and matchType != MatchType.none:
+                if self.logMatchText == "" and matchType != MatchType.NONE:
                     match matchType:
-                        case MatchType.practice:
+                        case MatchType.PRACTICE:
                             self.logMatchText = "p"
-                        case MatchType.qualification:
+                        case MatchType.QUALIFICATION:
                             self.logMatchText = "q"
-                        case MatchType.elimination:
+                        case MatchType.ELIMINATION:
                             self.logMatchText = "e"
                         case _:
                             self.logMatchText = "u"
@@ -201,7 +204,9 @@ class WPILOGWriter(LogDataReciever):
                 # Generate new filename with timestamp, event, and match info
                 filename = "pykit_"
                 if self.logDate is not None:
-                    filename += self.logDate.strftime("%Y%m%d_%H%M%S")
+                    filename += self.logDate.strftime("%Y%m%d_%H%M%S.%f")
+                    filename += "_"
+                    filename += f"{random.randint(0, 0xFFFF_FFFF_FFFF_FFFF):016X}"
                 else:
                     filename += self.randomIdentifier
                 eventName = (
@@ -220,10 +225,11 @@ class WPILOGWriter(LogDataReciever):
 
                     self.filename = filename
 
+        # WPILib 2027's DataLog takes record times in nanoseconds; PyKit's are microseconds
+        timestampNs = table.getTimestamp() * 1000
+
         # Write timestamp entry
-        self.log.appendInteger(
-            self.timestampId, table.getTimestamp(), table.getTimestamp()
-        )
+        self.log.append_integer(self.timestampId, table.getTimestamp(), timestampNs)
 
         # Get current and previous data for change detection
         newMap = table.getAll()
@@ -248,7 +254,7 @@ class WPILOGWriter(LogDataReciever):
                             "$UNITSTR", fieldUnit
                         )
                     ),
-                    table.getTimestamp(),
+                    timestampNs,
                 )
                 self.entryIds[key] = entryId
                 self.entryTypes[key] = newValue.log_type
@@ -272,58 +278,46 @@ class WPILOGWriter(LogDataReciever):
                 entryId = self.entryIds[key]
                 # check if unit changed
                 if fieldUnit is not None and self.entryUnits.get(key) != fieldUnit:
-                    self.log.setMetadata(
+                    self.log.set_metadata(
                         entryId,
                         wpilogconstants.entryMetadataUnits.replace(
                             "$UNITSTR", fieldUnit
                         ),
-                        table.getTimestamp(),
+                        timestampNs,
                     )
                     self.entryUnits[key] = fieldUnit
                 match fieldType:
                     case LogValue.LoggableType.Raw:
-                        self.log.appendRaw(
-                            entryId, newValue.value, table.getTimestamp()
-                        )
+                        self.log.append_raw(entryId, newValue.value, timestampNs)
                     case LogValue.LoggableType.Boolean:
-                        self.log.appendBoolean(
-                            entryId, newValue.value, table.getTimestamp()
-                        )
+                        self.log.append_boolean(entryId, newValue.value, timestampNs)
                     case LogValue.LoggableType.Integer:
-                        self.log.appendInteger(
-                            entryId, newValue.value, table.getTimestamp()
-                        )
+                        self.log.append_integer(entryId, newValue.value, timestampNs)
                     case LogValue.LoggableType.Float:
-                        self.log.appendFloat(
-                            entryId, newValue.value, table.getTimestamp()
-                        )
+                        self.log.append_float(entryId, newValue.value, timestampNs)
                     case LogValue.LoggableType.Double:
-                        self.log.appendDouble(
-                            entryId, newValue.value, table.getTimestamp()
-                        )
+                        self.log.append_double(entryId, newValue.value, timestampNs)
                     case LogValue.LoggableType.String:
-                        self.log.appendString(
-                            entryId, newValue.value, table.getTimestamp()
-                        )
+                        self.log.append_string(entryId, newValue.value, timestampNs)
                     case LogValue.LoggableType.BooleanArray:
-                        self.log.appendBooleanArray(
-                            entryId, newValue.value, table.getTimestamp()
+                        self.log.append_boolean_array(
+                            entryId, newValue.value, timestampNs
                         )
                     case LogValue.LoggableType.IntegerArray:
-                        self.log.appendIntegerArray(
-                            entryId, newValue.value, table.getTimestamp()
+                        self.log.append_integer_array(
+                            entryId, newValue.value, timestampNs
                         )
                     case LogValue.LoggableType.FloatArray:
-                        self.log.appendFloatArray(
-                            entryId, newValue.value, table.getTimestamp()
+                        self.log.append_float_array(
+                            entryId, newValue.value, timestampNs
                         )
                     case LogValue.LoggableType.DoubleArray:
-                        self.log.appendDoubleArray(
-                            entryId, newValue.value, table.getTimestamp()
+                        self.log.append_double_array(
+                            entryId, newValue.value, timestampNs
                         )
                     case LogValue.LoggableType.StringArray:
-                        self.log.appendStringArray(
-                            entryId, newValue.value, table.getTimestamp()
+                        self.log.append_string_array(
+                            entryId, newValue.value, timestampNs
                         )
 
         self.log.flush()

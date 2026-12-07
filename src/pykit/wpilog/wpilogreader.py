@@ -1,6 +1,6 @@
 from typing import Iterator, TypeVar
 
-from wpiutil.log import DataLogReader, DataLogRecord
+from wpilog import DataLogReader, DataLogRecord
 
 from pykit.logreplaysource import LogReplaySource
 from pykit.logtable import LogTable
@@ -46,8 +46,8 @@ class WPILOGReader(LogReplaySource):
         """
         self.reader = DataLogReader(self.filename)
         self.isValid = (
-            self.reader.isValid()
-            and self.reader.getExtraHeader() == wpilogconstants.extraHeader
+            self.reader.is_valid()
+            and self.reader.get_extra_header() == wpilogconstants.extraHeader
         )
         self.records = iter(())
 
@@ -84,9 +84,9 @@ class WPILOGReader(LogReplaySource):
 
         keepLogging = False
         while (record := safeNext(self.records)) is not None:
-            if record.isControl():
-                if record.isStart():
-                    startData = record.getStartData()
+            if record.is_control():
+                if record.is_start():
+                    startData = record.get_start_data()
                     self.entryIds[startData.entry] = startData.name
                     typeStr = startData.type
                     self.entryTypes[startData.entry] = (
@@ -95,11 +95,11 @@ class WPILOGReader(LogReplaySource):
                     if typeStr.startswith("struct:") or typeStr == "structschema":
                         self.entryCustomTypes[startData.entry] = typeStr
             else:
-                entry = self.entryIds.get(record.getEntry())
+                entry = self.entryIds.get(record.get_entry())
                 if entry is not None:
                     if entry == self.timestampKey:
                         firsttimestamp = self.timestamp is None
-                        self.timestamp = record.getInteger()
+                        self.timestamp = record.get_integer()
                         if firsttimestamp:
                             assert self.timestamp is not None
                             table.setTimestamp(self.timestamp)
@@ -108,13 +108,14 @@ class WPILOGReader(LogReplaySource):
                             break
                     elif (
                         self.timestamp is not None
-                        and record.getTimestamp() == self.timestamp
+                        # WPILib 2027 gives record times in nanoseconds; PyKit's are microseconds
+                        and record.get_timestamp() // 1000 == self.timestamp
                     ):
                         entry = entry[1:]
                         if entry.startswith("ReplayOutputs"):
                             continue
-                        customType = self.entryCustomTypes.get(record.getEntry())
-                        entryType = self.entryTypes.get(record.getEntry())
+                        customType = self.entryCustomTypes.get(record.get_entry())
+                        entryType = self.entryTypes.get(record.get_entry())
                         if customType is None:
                             customType = ""
                         match entryType:
@@ -122,77 +123,81 @@ class WPILOGReader(LogReplaySource):
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getRaw(), customType
+                                        entryType, record.get_raw(), customType
                                     ),
                                 )
                             case LogValue.LoggableType.Boolean:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getBoolean(), customType
+                                        entryType, record.get_boolean(), customType
                                     ),
                                 )
                             case LogValue.LoggableType.Integer:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getInteger(), customType
+                                        entryType, record.get_integer(), customType
                                     ),
                                 )
                             case LogValue.LoggableType.Float:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getFloat(), customType
+                                        entryType, record.get_float(), customType
                                     ),
                                 )
                             case LogValue.LoggableType.Double:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getDouble(), customType
+                                        entryType, record.get_double(), customType
                                     ),
                                 )
                             case LogValue.LoggableType.String:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getString(), customType
+                                        entryType, record.get_string(), customType
                                     ),
                                 )
                             case LogValue.LoggableType.BooleanArray:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getBooleanArray(), customType
+                                        entryType,
+                                        record.get_boolean_array(),
+                                        customType,
                                     ),
                                 )
                             case LogValue.LoggableType.IntegerArray:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getIntegerArray(), customType
+                                        entryType,
+                                        record.get_integer_array(),
+                                        customType,
                                     ),
                                 )
                             case LogValue.LoggableType.FloatArray:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getFloatArray(), customType
+                                        entryType, record.get_float_array(), customType
                                     ),
                                 )
                             case LogValue.LoggableType.DoubleArray:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getDoubleArray(), customType
+                                        entryType, record.get_double_array(), customType
                                     ),
                                 )
                             case LogValue.LoggableType.StringArray:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.getStringArray(), customType
+                                        entryType, record.get_string_array(), customType
                                     ),
                                 )
 

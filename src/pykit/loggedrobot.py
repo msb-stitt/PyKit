@@ -1,10 +1,6 @@
 import hal
-from wpilib import (
-    DSControlWord,
-    IterativeRobotBase,
-    RobotController,
-    Watchdog,
-)
+from wpilib import IterativeRobotBase, RobotController
+from wpiutil.sync import wait_for_object
 
 from pykit.logger import Logger
 
@@ -14,13 +10,12 @@ class LoggedRobot(IterativeRobotBase):
     A robot base class that provides logging and replay functionality.
     This class extends `IterativeRobotBase` and integrates with the `Logger`
     to automatically handle the logging of robot data and periodic loops.
+
+    WPILib 2027's `TimedRobot` runs its loop in C++, where a Python override of
+    `_loop_func` is not called, so this class keeps its own loop on a HAL notifier.
     """
 
     default_period = 0.02  # seconds
-
-    def printOverrunMessage(self):
-        """Prints a message when the main loop overruns."""
-        print("Loop overrun detected!")
 
     def __init__(self):
         """
@@ -30,81 +25,63 @@ class LoggedRobot(IterativeRobotBase):
         IterativeRobotBase.__init__(self, LoggedRobot.default_period)
         self.useTiming = True
 
-        self._periodUs = int(self.getPeriod() * 1000000)
+        self._periodNs = int(self.get_period() * 1e9)
+        self.notifier = hal.create_notifier()[0]
+        hal.set_notifier_name(self.notifier, "LoggedRobot")
 
-        # Because in "robotpy test" this code starts at time 0
-        # and hal.waitForNotifierAlarm returns (current_time_or_stopped, status)
-        # with current_time_or_stopped assigned to 0 when hal.stopNotifier is called
-        # or when the current time is 0, and hal.stopNotifier is signal to
-        # exit the infinite loop, the stop is prematurely detected at time 0.
-        # Force the program to wait until self._periodUs for the first periodic loop
-        # so that current_time_or_stopped will contain a non-zero current time and the
-        # infinite loop does not end prematurely.
-        self._nextCycleUs = 0 + self._periodUs
+    def end_competition(self) -> None:
+        """Called at the end of the competition to clean up resources.
 
-        self.notifier = hal.initializeNotifier()[0]
-        self.watchdog = Watchdog(LoggedRobot.default_period, self.printOverrunMessage)
-        self.word = DSControlWord()
+        Destroying the notifier wakes the loop's wait, which then ends the loop.
+        """
+        if self.notifier != 0:
+            hal.destroy_notifier(self.notifier)
+            self.notifier = 0
 
-    def endCompetition(self) -> None:
-        """Called at the end of the competition to clean up resources."""
-        hal.stopNotifier(self.notifier)
-        hal.cleanNotifier(self.notifier)
-
-    def startCompetition(self) -> None:
+    def start_competition(self) -> None:
         """
         The main loop of the robot.
         Handles timing, logging, and calling the periodic functions.
-        This method replaces the standard `IterativeRobotBase.startCompetition`
+        This method replaces the standard `IterativeRobotBase.start_competition`
         to inject logging and precise timing control.
         """
 
         Logger.startReciever()
-        startCompetitionTime = RobotController.getFPGATime()
+        startCompetitionTime = RobotController.get_monotonic_time() // 1000
         Logger.periodicAfterUser(startCompetitionTime, 0)
         stop = Logger.periodicBeforeUser()
         if stop:
             Logger.end()
             return
-        self.robotInit()
 
-        if self.isSimulation():
-            self._simulationInit()
+        if self.is_simulation():
+            self.simulation_init()
 
-        self.initEnd = RobotController.getFPGATime()
+        self.initEnd = RobotController.get_monotonic_time() // 1000
         Logger.periodicAfterUser(self.initEnd, 0)
         print("Robot startup complete!")
-        hal.observeUserProgramStarting()
+        hal.observe_user_program_starting()
 
+        nextCycleNs = RobotController.get_monotonic_time() + self._periodNs
         while True:
             # Wait for next cycle using HAL notifier for precise timing
             if self.useTiming:
-                currentTime = RobotController.getFPGATime()
-                if self._nextCycleUs < currentTime:
-                    # Loop overrun detected - skip waiting and run immediately
-                    self._nextCycleUs = currentTime
-                else:
-                    hal.updateNotifierAlarm(self.notifier, int(self._nextCycleUs))
-
-                    currentTimeOrStopped, status = hal.waitForNotifierAlarm(
-                        self.notifier
-                    )
-                    if status != 0:
-                        raise RuntimeError(
-                            f"Error waiting for notifier alarm: status {status}"
-                        )
-                    if currentTimeOrStopped == 0:
-                        break
-                self._nextCycleUs += self._periodUs
+                currentTime = RobotController.get_monotonic_time()
+                # On a loop overrun, the alarm is due now, so the loop runs immediately
+                nextCycleNs = max(nextCycleNs, currentTime)
+                hal.set_notifier_alarm(self.notifier, nextCycleNs, 0, True, True)
+                if not wait_for_object(self.notifier):
+                    break
+                nextCycleNs += self._periodNs
 
             # Run logger pre-user code (load inputs from log or sensors)
-            periodicBeforeStart = RobotController.getFPGATime()
+            periodicBeforeStart = RobotController.get_monotonic_time() // 1000
             stop = Logger.periodicBeforeUser()
 
             # Execute user periodic code and measure timing
-            userCodeStart = RobotController.getFPGATime()
-            self._loopFunc()
-            userCodeEnd = RobotController.getFPGATime()
+            userCodeStart = RobotController.get_monotonic_time() // 1000
+            self._loop_func()
+            userCodeEnd = RobotController.get_monotonic_time() // 1000
 
             # Run logger post-user code (save outputs to log)
             Logger.periodicAfterUser(

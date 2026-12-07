@@ -33,12 +33,12 @@ class NT4Publisher(LogDataReciever):
         :param actLikeAKit: If True, publishes to the "/AdvantageKit" table.
                             Otherwise, publishes to the "/PyKit" table.
         """
-        self.pykitTable = NetworkTableInstance.getDefault().getTable(
+        self.pykitTable = NetworkTableInstance.get_default().get_table(
             "/AdvantageKit" if actLikeAKit else "/PyKit"
         )
         options = PubSubOptions()
-        options.sendAll = True
-        self.timestampPublisher = self.pykitTable.getIntegerTopic(
+        options.send_all = True
+        self.timestampPublisher = self.pykitTable.get_integer_topic(
             self.timestampKey[1:]
         ).publish(options)
 
@@ -65,42 +65,42 @@ class NT4Publisher(LogDataReciever):
             # Create publisher for new topics
             publisher = self.publishers.get(key)
             if publisher is None:
-                publisher = self.pykitTable.getTopic(key).genericPublish(
+                publisher = self.pykitTable.get_topic(key).generic_publish(
                     newValue.getNT4Type()
                 )
                 self.publishers[key] = publisher
                 if unit is not None:
-                    self.pykitTable.getTopic(key).setProperty("unit", unit)
+                    self.pykitTable.get_topic(key).set_property("unit", unit)
                     self.units[key] = unit
 
             # Update unit if it has changed
             if unit is not None and self.units.get(key) != unit:
-                self.pykitTable.getTopic(key).setProperty("unit", unit)
+                self.pykitTable.get_topic(key).set_property("unit", unit)
                 self.units[key] = unit
 
             if unit is not None:
-                print(self.pykitTable.getTopic(key).getProperties())
+                print(self.pykitTable.get_topic(key).get_properties())
             match newValue.log_type:
                 case LogValue.LoggableType.Raw:
-                    publisher.setRaw(newValue.value, table.getTimestamp())
+                    publisher.set_raw(newValue.value, table.getTimestamp())
 
                 case LogValue.LoggableType.Boolean:
-                    publisher.setBoolean(newValue.value, table.getTimestamp())
+                    publisher.set_boolean(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.Integer:
-                    publisher.setInteger(newValue.value, table.getTimestamp())
+                    publisher.set_integer(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.Float:
-                    publisher.setFloat(newValue.value, table.getTimestamp())
+                    publisher.set_float(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.Double:
-                    publisher.setDouble(newValue.value, table.getTimestamp())
+                    publisher.set_double(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.String:
-                    publisher.setString(newValue.value, table.getTimestamp())
+                    publisher.set_string(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.BooleanArray:
-                    publisher.setBooleanArray(newValue.value, table.getTimestamp())
+                    publisher.set_boolean_array(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.IntegerArray:
-                    publisher.setIntegerArray(newValue.value, table.getTimestamp())
+                    publisher.set_integer_array(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.FloatArray:
-                    publisher.setFloatArray(newValue.value, table.getTimestamp())
+                    publisher.set_float_array(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.DoubleArray:
-                    publisher.setDoubleArray(newValue.value, table.getTimestamp())
+                    publisher.set_double_array(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.StringArray:
-                    publisher.setStringArray(newValue.value, table.getTimestamp())
+                    publisher.set_string_array(newValue.value, table.getTimestamp())

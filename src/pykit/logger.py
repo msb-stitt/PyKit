@@ -196,7 +196,8 @@ class Logger:
                     # If sys streams are missing or recorder construction failed
                     pass
 
-            RobotController.setTimeSource(cls.getTimestamp)
+            # WPILib 2027 takes the time in nanoseconds
+            RobotController.set_time_source(lambda: cls.getTimestamp() * 1000)
             cls.periodicBeforeUser()
 
     @classmethod
@@ -233,7 +234,7 @@ class Logger:
                 if rs is not None:
                     rs.end()
 
-            RobotController.setTimeSource(RobotController.getFPGATime)
+            RobotController.set_time_source(RobotController.get_monotonic_time)
             for reciever in cls.dataRecievers:
                 reciever.end()
 
@@ -258,10 +259,10 @@ class Logger:
         stop = False
         cls.cycleCount += 1
         if cls.running:
-            entryUpdateStart = RobotController.getFPGATime()
+            entryUpdateStart = RobotController.get_monotonic_time() // 1000
             if not cls.isReplay():
                 # Normal mode: set current timestamp
-                cls.entry.setTimestamp(RobotController.getFPGATime())
+                cls.entry.setTimestamp((RobotController.get_monotonic_time() // 1000))
             else:
                 # Replay mode: load next timestamped data from log
                 rs = cls.replaySource
@@ -273,19 +274,19 @@ class Logger:
                         )
                     stop = True
 
-            dsStart = RobotController.getFPGATime()
+            dsStart = RobotController.get_monotonic_time() // 1000
             # In replay mode, simulate driver station inputs from log
             if cls.isReplay():
                 LoggedDriverStation.loadFromTable(
                     cls.entry.getSubTable("DriverStation")
                 )
-            dashboardInputStart = RobotController.getFPGATime()
+            dashboardInputStart = RobotController.get_monotonic_time() // 1000
 
             # Update dashboard inputs (choosers, etc.)
             for dashInput in cls.dashboardInputs:
                 dashInput.periodic()
 
-            dashboardInputEnd = RobotController.getFPGATime()
+            dashboardInputEnd = RobotController.get_monotonic_time() // 1000
 
             cls.recordOutput(
                 "Logger/EntryUpdateMS", (dsStart - entryUpdateStart) / 1000.0
@@ -311,22 +312,22 @@ class Logger:
         :param periodicBeforeLength: The execution time of the `periodicBeforeUser` method in microseconds.
         """
         if cls.running:
-            dsStart = RobotController.getFPGATime()
+            dsStart = RobotController.get_monotonic_time() // 1000
             # In normal mode, save driver station state to log
             if not cls.isReplay():
                 LoggedDriverStation.saveToTable(cls.entry.getSubTable("DriverStation"))
-            systemStart = RobotController.getFPGATime()
+            systemStart = RobotController.get_monotonic_time() // 1000
             if not cls.isReplay():
                 LoggedSystemStats.saveToTable(cls.entry.getSubTable("SystemStats"))
                 LoggedPowerDistribution.getInstance().saveToTable(
                     cls.entry.getSubTable("PowerDistribution")
                 )
-            autoLogStart = RobotController.getFPGATime()
+            autoLogStart = RobotController.get_monotonic_time() // 1000
             # Publish all auto-logged outputs
             AutoLogOutputManager.publish_all(cls.outputTable)
-            alertLogStart = RobotController.getFPGATime()
+            alertLogStart = RobotController.get_monotonic_time() // 1000
             AlertLogger.periodic(cls.outputTable)
-            alertLogEnd = RobotController.getFPGATime()
+            alertLogEnd = RobotController.get_monotonic_time() // 1000
             if not cls.isReplay():
                 cls.recordOutput(
                     "Logger/DriverStationMS", (systemStart - dsStart) / 1000.0

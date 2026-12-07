@@ -326,7 +326,7 @@ def autolog(cls=None, /):
                             new_value = table.getStringArray(field_prefix, value)
                         elif hasattr(list_type, "WPIStruct"):
                             # Unpack WPILib struct array
-                            new_value = wpistruct.unpackArray(
+                            new_value = wpistruct.unpack_array(
                                 list_type, table.getRaw(field_prefix, b"")
                             )
                         else:

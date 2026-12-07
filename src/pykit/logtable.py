@@ -110,16 +110,16 @@ class LogTable:
         :param seen: A set of already processed type strings to avoid recursion loops.
         """
         # Add struct schema definition to log for replay compatibility
-        typeString = "struct:" + wpistruct.getTypeName(struct.__class__)
+        typeString = "struct:" + wpistruct.get_type_name(struct.__class__)
         key = "/.schema/" + typeString
         if key in self.data.keys():
             return
         seen.add(typeString)
-        schema = wpistruct.getSchema(struct.__class__)
+        schema = wpistruct.get_schema(struct.__class__)
         self.data[key] = LogValue(schema.encode(), "structschema")
 
         # Recursively add schemas for nested struct types
-        wpistruct.forEachNested(struct.__class__, self.addStructSchemaNest)
+        wpistruct.for_each_nested(struct.__class__, self.addStructSchemaNest)
         seen.remove(typeString)
 
     def put(self, key: str, value: Any, typeStr: str = "", unit: Optional[str] = None):
@@ -136,7 +136,7 @@ class LogTable:
             self.addStructSchema(value, set())
             log_value = LogValue(
                 wpistruct.pack(value),
-                "struct:" + wpistruct.getTypeName(value.__class__),
+                "struct:" + wpistruct.get_type_name(value.__class__),
             )
         elif (
             hasattr(value, "__iter__")
@@ -146,8 +146,8 @@ class LogTable:
             # Handle arrays of struct types
             self.addStructSchema(value[0], set())
             log_value = LogValue(
-                wpistruct.packArray(value),
-                "struct:" + wpistruct.getTypeName(value[0].__class__) + "[]",
+                wpistruct.pack_array(value),
+                "struct:" + wpistruct.get_type_name(value[0].__class__) + "[]",
             )
         else:
             log_value = LogValue(value, typeStr, unit)

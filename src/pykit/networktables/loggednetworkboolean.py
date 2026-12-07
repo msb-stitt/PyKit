@@ -18,8 +18,8 @@ class LoggedNetworkBoolean(LoggedNetworkValue[bool, BooleanEntry]):
         :param defaultValue: The default value to use if the key is not present.
         """
         self._entry = (
-            NetworkTableInstance.getDefault()
-            .getBooleanTopic(key)
-            .getEntry(defaultValue)
+            NetworkTableInstance.get_default()
+            .get_boolean_topic(key)
+            .get_entry(defaultValue)
         )
         super().__init__(key, defaultValue)

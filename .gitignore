@@ -196,3 +196,6 @@ pyrightconfig.json
 # Generated templates
 /template_projects/*.zip
 template_projects/generated
+
+# Written by robotpy sim when the replay test runs the robot in tests/replay_robot
+tests/replay_robot/networktables.json

@@ -18,20 +18,20 @@ class AlertLogger:
             outputTable.put(f"{group}/.type", "Alerts")
             if group not in cls.errorSubscribers:
                 cls.errorSubscribers[group] = (
-                    NetworkTableInstance.getDefault()
-                    .getStringArrayTopic(f"/SmartDashboard/{group}/errors")
+                    NetworkTableInstance.get_default()
+                    .get_string_array_topic(f"/SmartDashboard/{group}/errors")
                     .subscribe([])
                 )
             if group not in cls.warningSubscribers:
                 cls.warningSubscribers[group] = (
-                    NetworkTableInstance.getDefault()
-                    .getStringArrayTopic(f"/SmartDashboard/{group}/warnings")
+                    NetworkTableInstance.get_default()
+                    .get_string_array_topic(f"/SmartDashboard/{group}/warnings")
                     .subscribe([])
                 )
             if group not in cls.infoSubscribers:
                 cls.infoSubscribers[group] = (
-                    NetworkTableInstance.getDefault()
-                    .getStringArrayTopic(f"/SmartDashboard/{group}/info")
+                    NetworkTableInstance.get_default()
+                    .get_string_array_topic(f"/SmartDashboard/{group}/info")
                     .subscribe([])
                 )
             outputTable.put(f"{group}/errors", cls.errorSubscribers[group].get())

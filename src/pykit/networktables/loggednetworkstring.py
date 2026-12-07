@@ -18,6 +18,8 @@ class LoggedNetworkString(LoggedNetworkValue[str, StringEntry]):
         :param defaultValue: The default value to use if the key is not present.
         """
         self._entry = (
-            NetworkTableInstance.getDefault().getStringTopic(key).getEntry(defaultValue)
+            NetworkTableInstance.get_default()
+            .get_string_topic(key)
+            .get_entry(defaultValue)
         )
         super().__init__(key, defaultValue)
