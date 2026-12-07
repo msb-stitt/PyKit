@@ -1,0 +1,29 @@
+# PyKit's gate: `ninja check` runs PyKit's own checks as its check.yml and package.yml run them,
+# black, pylint and mypy each on Python 3.14 in an environment of its own, since pylint 4.1.5's
+# parallel run fails on 3.15, and uv build; then its tests with coverage, failing below what
+# tools/check_coverage.py asks. `ninja mutate` runs mutmut, for a major release. The environment
+# is .venv, made by `uv sync`.
+
+rule lint
+  command = uvx --python 3.14 --from black==26.12.0 black --check . && uvx --python 3.14 --from pylint==4.1.5 pylint $$(git ls-files '*.py') && uvx --python 3.14 --from mypy==2.4.1 mypy . && uv build --quiet
+  description = black, pylint and mypy pass, and the package builds
+  pool = console
+
+rule python
+  command = .venv/bin/coverage erase && .venv/bin/coverage run -m pytest -q && .venv/bin/coverage combine -q && .venv/bin/coverage json -q -o build/coverage.json && .venv/bin/coverage report --skip-covered && .venv/bin/python tools/check_coverage.py build/coverage.json
+  description = the tests pass, and cover what tools/check_coverage.py asks
+  pool = console
+
+rule mutate
+  command = .venv/bin/mutmut run && .venv/bin/mutmut results && .venv/bin/python tools/check_mutants.py
+  description = mutmut kills each mutant but those listed as equivalent
+  pool = console
+
+# No step writes its output, so each runs every time.
+build lint.run: lint
+build python.run: python | lint.run
+build check: phony python.run
+build mutate.run: mutate | python.run
+build mutate: phony mutate.run
+
+default check

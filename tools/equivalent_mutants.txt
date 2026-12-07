@@ -1,0 +1,4 @@
+# The mutants of PyKit that behave as the original does, so no test can kill them, and those no
+# test or probe has been found to part from the original: each reason says which.
+# tools/check_mutants.py reads it. Each line is a mutant's name, as mutmut gives it, a colon, and
+# the reason.

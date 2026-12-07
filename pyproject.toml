@@ -44,8 +44,23 @@ module-name = "pykit"
 
 [dependency-groups]
 dev = [
-    "pytest>=9.0.2",
+    "coverage==7.18.0",
+    "mutmut==3.10.0",
+    "pytest==9.2.0",
 ]
+
+[tool.coverage.run]
+branch = true
+source = ["src/pykit"]
+# The replay test runs its robot in subprocesses, under robotpy
+patch = ["subprocess"]
+
+[tool.mutmut]
+source_paths = ["src/pykit/"]
+pytest_add_cli_args_test_selection = ["tests/"]
+# The scenarios and logs are the tests' data, which mutmut does not track: a change to one starts
+# every mutant and the map of tests to functions again
+on_dependency_change = "rerun"
 
 [[tool.mypy.overrides]]
 module = ["untyped_package.*"]
