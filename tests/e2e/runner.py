@@ -1,0 +1,174 @@
+"""Runs a scenario's robot in this process, on WPILib's simulated time, logging to a file.
+
+java/src/test/java/pykit/e2e/ScenarioMain.java runs the same scenario by AdvantageKit. Each step
+of time waits for the robot's cycle to end, which the robot's loop marks by setting its notifier's
+alarm; the HAL's simulation offers that alarm to C alone, so it is read here through ctypes.
+"""
+
+import ctypes
+import gc
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+import hal
+import hal.simulation
+import native.wpihal
+import ntcore
+import wpilib
+import wpilib.simulation
+from hal import RobotMode
+from wpilib import POVDirection, RobotController
+from wpilib.simulation import DriverStationSim
+
+from robots.replay import ReplayRobot
+
+from pykit.loggedrobot import LoggedRobot
+from pykit.logger import Logger
+from pykit.logtable import LogTable
+
+PERIOD = 0.02
+ROBOTS: dict[str, Callable[[str, str | None], LoggedRobot]] = {"replay": ReplayRobot}
+NO_ALARM = 2**63 - 1
+MAX_NOTIFIERS = 16
+
+
+class _NotifierInfo(ctypes.Structure):
+    """HALSIM_NotifierInfo, from the HAL's NotifierData.h."""
+
+    _fields_ = [
+        ("handle", ctypes.c_int32),
+        ("name", ctypes.c_char * 64),
+        ("alarmTime", ctypes.c_int64),
+        ("intervalTime", ctypes.c_int64),
+        ("overrunCount", ctypes.c_int32),
+    ]
+
+
+def _halLibrary() -> ctypes.CDLL:
+    name = {"darwin": "libwpiHal.dylib", "win32": "wpiHal.dll"}.get(
+        sys.platform, "libwpiHal.so"
+    )
+    return ctypes.CDLL(str(Path(native.wpihal.__path__[0]) / "lib" / name))
+
+
+_getNotifierInfo = _halLibrary().HALSIM_GetNotifierInfo
+_getNotifierInfo.restype = ctypes.c_int32
+_getNotifierInfo.argtypes = [ctypes.POINTER(_NotifierInfo), ctypes.c_int32]
+
+
+def run(scenario: dict[str, Any], log: str) -> None:
+    """Runs scenario's robot through its steps, logging to log."""
+    ntcore.NetworkTableInstance.get_default().start_local()
+    wpilib.simulation.pause_timing()
+    wpilib.simulation.restart_timing()
+    wpilib.simulation.set_program_started(False)
+    DriverStationSim.set_robot_mode(RobotMode.TELEOPERATED)
+    DriverStationSim.set_enabled(False)
+    DriverStationSim.notify_new_data()
+
+    robot = ROBOTS[scenario["robot"]](log, None)
+    thread = threading.Thread(target=robot.start_competition, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 10
+    while not wpilib.simulation.get_program_started():
+        assert (
+            thread.is_alive() and time.monotonic() < deadline
+        ), "the robot did not start"
+        time.sleep(0.001)
+
+    try:
+        for step in scenario["steps"]:
+            {"run": _run, "joystick": _joystick}[step["op"]](step)
+    finally:
+        robot.end_competition()
+        thread.join(10)
+        _reset()
+    assert not thread.is_alive(), "the robot did not end"
+
+
+def replay(scenario: dict[str, Any], log: str, replayOf: str) -> None:
+    """Replays replayOf's log by scenario's robot, logging to log. Replaying, the robot runs
+    through the log as fast as it can and ends at its end."""
+    wpilib.simulation.pause_timing()
+    wpilib.simulation.restart_timing()
+    robot = ROBOTS[scenario["robot"]](log, replayOf)
+    thread = threading.Thread(target=robot.start_competition, daemon=True)
+    thread.start()
+    thread.join(10)
+    ended = not thread.is_alive()
+    if not ended:
+        robot.end_competition()
+        thread.join(10)
+    _reset()
+    assert ended, "the replay did not reach its log's end"
+
+
+def _run(step: dict[str, Any]) -> None:
+    """Runs the robot for a number of seconds, enabled or not, one loop period at a time."""
+    DriverStationSim.set_ds_attached(True)
+    DriverStationSim.set_enabled(step["enabled"])
+    for _ in range(round(step["seconds"] / PERIOD)):
+        _awaitCycleEnd()
+        DriverStationSim.notify_new_data()
+        wpilib.simulation.step_timing(PERIOD)
+
+
+def _awaitCycleEnd() -> None:
+    """Waits until the robot's loop has set its notifier's alarm for a time after now, which it
+    does when a cycle ends. The loop watchdog has a notifier of its own, so the HAL's next timeout
+    does not tell."""
+    deadline = time.monotonic() + 10
+    while True:
+        alarm = _robotAlarm()
+        if alarm != NO_ALARM and alarm > RobotController.get_monotonic_time():
+            return
+        assert time.monotonic() < deadline, "the robot's cycle did not end"
+        time.sleep(0)
+
+
+def _robotAlarm() -> int:
+    """The alarm time of the notifier named LoggedRobot, NO_ALARM while none is set."""
+    infos = (_NotifierInfo * MAX_NOTIFIERS)()
+    count = _getNotifierInfo(infos, MAX_NOTIFIERS)
+    for info in infos[: min(count, MAX_NOTIFIERS)]:
+        if info.name == b"LoggedRobot":
+            return info.alarmTime
+    raise AssertionError("the robot has no notifier named LoggedRobot")
+
+
+def _joystick(step: dict[str, Any]) -> None:
+    """Sets joystick 0's axes, buttons and POV, and what it has of each."""
+    DriverStationSim.set_joystick_axes_available(0, step["axesAvailable"])
+    DriverStationSim.set_joystick_buttons_available(0, step["buttonsAvailable"])
+    DriverStationSim.set_joystick_povs_available(0, step["povsAvailable"])
+    for axis, value in step["axes"].items():
+        DriverStationSim.set_joystick_axis(0, int(axis), value)
+    for button, value in step["buttons"].items():
+        DriverStationSim.set_joystick_button(0, int(button), value)
+    for pov, value in step["povs"].items():
+        DriverStationSim.set_joystick_pov(0, int(pov), getattr(POVDirection, value))
+
+
+def _reset() -> None:
+    """Resets PyKit's Logger and WPILib's simulation, as a new robot program would start them;
+    AdvantageKit's runner has a JVM for each scenario instead."""
+    Logger.replaySource = None
+    Logger.running = False
+    Logger.cycleCount = 0
+    Logger.entry = LogTable(0)
+    Logger.outputTable = LogTable(0)
+    Logger.metadata = {}
+    Logger.dataRecievers = []
+    Logger.dashboardInputs = []
+    gc.collect()
+    wpilib.DriverStationBackend.reset_cached_hid_data()
+    nt = ntcore.NetworkTableInstance.get_default()
+    nt.stop_local()
+    nt._reset()
+    wpilib.simulation._simulation._reset_wpilib_simulation_data()
+    hal.simulation.cancel_all_sim_periodic_callbacks()
+    hal.simulation.reset_global_handles()
+    hal.simulation.reset_all_sim_data()

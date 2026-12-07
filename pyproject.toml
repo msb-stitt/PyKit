@@ -37,7 +37,7 @@ warn_no_return = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["replay_robot"]
+norecursedirs = ["java"]
 
 [tool.uv.build-backend]
 module-name = "pykit"

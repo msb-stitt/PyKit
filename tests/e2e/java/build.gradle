@@ -1,0 +1,117 @@
+// The Java runner of PyKit's end-to-end tests: each scenario in ../scenarios run by AdvantageKit on
+// WPILib's simulated time, its log decoded and held to the committed trace in ../traces, or, with
+// PARITY_WRITE set, written there. The Python runner, ../runner.py, compares PyKit's with it.
+
+import org.gradle.internal.os.OperatingSystem
+
+plugins {
+    id 'java'
+    id 'org.wpilib.WPILibRepositoriesPlugin' version '2027.0.0'
+}
+
+def wpilibVersion = '2027.0.0-alpha-7'
+def akitVersion = '27.0.0-alpha-7'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/' }
+}
+wpilibRepositories.addAllReleaseRepositories(project)
+
+dependencies {
+    // AdvantageKit's release, as its vendordep AdvantageKit.json names it
+    testImplementation "org.littletonrobotics.akit:akit-java:$akitVersion"
+    testAnnotationProcessor "org.littletonrobotics.akit:akit-autolog:$akitVersion"
+    [
+        'wpilibj',
+        'wpiutil',
+        'wpimath',
+        'wpiunits',
+        'ntcore',
+        'hal',
+        'datalog',
+        'cscore',
+        'cameraserver',
+        'tunables',
+        'telemetry'
+    ].each { lib ->
+        testImplementation "org.wpilib.${lib}:${lib}-java:${wpilibVersion}"
+    }
+    testImplementation 'org.ejml:ejml-simple:0.44.0'
+    testImplementation 'com.fasterxml.jackson.core:jackson-annotations:2.15.2'
+    testImplementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+    testImplementation 'us.hebi.quickbuf:quickbuf-runtime:1.4'
+    testImplementation 'io.avaje:avaje-jsonb:3.11'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// The robot runs WPILib's HAL, NetworkTables and data log in simulation, and AdvantageKit's
+// wpilibio, so the test JVM loads their JNI libraries for this desktop.
+def nativesClassifier = {
+    def os = OperatingSystem.current()
+    def arch = System.getProperty('os.arch')
+    if (os.isMacOsX()) {
+        return 'osxuniversal'
+    }
+    if (os.isWindows()) {
+        return 'windowsx86-64'
+    }
+    return (arch == 'aarch64' || arch == 'arm64') ? 'linuxarm64' : 'linuxx86-64'
+}()
+
+configurations {
+    testNatives
+}
+
+dependencies {
+    [
+        'wpiutil',
+        'wpinet',
+        'ntcore',
+        'wpimath',
+        'hal',
+        'datalog',
+        'telemetry',
+        'tunables'
+    ].each { lib ->
+        testNatives "org.wpilib.${lib}:${lib}-cpp:${wpilibVersion}:${nativesClassifier}@zip"
+    }
+    testNatives "org.littletonrobotics.akit:akit-wpilibio:${akitVersion}:${nativesClassifier}@zip"
+    // wpilibio links MrcLib, at the version AdvantageKit's native build names
+    testNatives "org.wpilib.mrclib:mrclib-cpp:2027.1.0-alpha-1-116-g5288562:${nativesClassifier}@zip"
+}
+
+def nativesDir = layout.buildDirectory.dir('testNatives')
+
+tasks.register('extractTestNatives', Sync) {
+    from(configurations.testNatives.collect { zipTree(it) }) {
+        include '**/shared/*'
+        exclude '**/*.debug', '**/*.pdb'
+        eachFile { it.path = it.name }
+    }
+    includeEmptyDirs = false
+    into nativesDir
+}
+
+test {
+    dependsOn 'extractTestNatives'
+    systemProperty 'java.library.path', nativesDir.get().asFile.absolutePath
+    environment 'LD_LIBRARY_PATH', nativesDir.get().asFile.absolutePath
+    inputs.dir('../scenarios')
+    inputs.dir('../traces')
+    inputs.property('parityWrite', System.getenv('PARITY_WRITE') ?: '')
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat = 'full'
+    }
+}

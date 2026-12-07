@@ -197,11 +197,15 @@ pyrightconfig.json
 /template_projects/*.zip
 template_projects/generated
 
-# Written by robotpy sim when the replay test runs the robot in tests/replay_robot
-tests/replay_robot/networktables.json
+# The end-to-end tests' Java runner's Gradle output
+tests/e2e/java/build/
+tests/e2e/java/.gradle/
 
 # mutmut
 /mutants/
 
 # ninja
 .ninja_log
+
+# Written by NetworkTables where the end-to-end tests run a robot
+networktables.json

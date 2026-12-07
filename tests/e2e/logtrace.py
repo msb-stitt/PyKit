@@ -1,0 +1,77 @@
+"""A log decoded for comparison, as java/src/test/java/pykit/e2e/LogTrace.java decodes one.
+
+Each entry whose name starts with one of the given prefixes, by name, with its type, its metadata
+and its records, each a timestamp and a value. A timestamp is from the log's first data record,
+since the simulation's clock starts at the computer's.
+"""
+
+import math
+from typing import Any
+
+from wpilog import DataLogReader, DataLogRecord
+
+ARRAYS = {
+    "boolean[]": "get_boolean_array",
+    "int64[]": "get_integer_array",
+    "float[]": "get_float_array",
+    "double[]": "get_double_array",
+    "string[]": "get_string_array",
+}
+
+
+def decode(path: str, prefixes: list[str]) -> dict[str, dict[str, Any]]:
+    """The entries of the log at path whose names start with one of prefixes."""
+    byId: dict[int, dict[str, Any]] = {}
+    trace: dict[str, dict[str, Any]] = {}
+    base = None
+    for record in DataLogReader(path):
+        if base is None and not record.is_control():
+            base = record.get_timestamp()
+        if record.is_start():
+            start = record.get_start_data()
+            if any(start.name.startswith(p) for p in prefixes):
+                entry = {"type": start.type, "metadata": start.metadata, "records": []}
+                byId[start.entry] = entry
+                trace[start.name] = entry
+        elif record.is_set_metadata():
+            data = record.get_set_metadata_data()
+            if data.entry in byId:
+                byId[data.entry]["metadata"] = data.metadata
+        elif not record.is_control() and record.get_entry() in byId:
+            entry = byId[record.get_entry()]
+            entry["records"].append(
+                [record.get_timestamp() - base, _value(record, entry["type"])]
+            )
+    return dict(sorted(trace.items()))
+
+
+SCALARS = {
+    "boolean": "get_boolean",
+    "int64": "get_integer",
+    "string": "get_string",
+    "json": "get_string",
+}
+
+
+def _value(record: DataLogRecord, entryType: str) -> Any:
+    """A record's value as JSON holds it: a number not finite as its name, bytes as hex."""
+    if entryType in SCALARS:
+        return getattr(record, SCALARS[entryType])()
+    if entryType == "float":
+        return _number(record.get_float())
+    if entryType == "double":
+        return _number(record.get_double())
+    if entryType in ARRAYS:
+        values = list(getattr(record, ARRAYS[entryType])())
+        return (
+            [_number(v) for v in values]
+            if entryType in ("float[]", "double[]")
+            else values
+        )
+    return bytes(record.get_raw()).hex()
+
+
+def _number(v: float) -> float | str:
+    if math.isfinite(v):
+        return v
+    return "NaN" if math.isnan(v) else ("Infinity" if v > 0 else "-Infinity")

@@ -47,36 +47,37 @@ class LoggedRobot(IterativeRobotBase):
         """
 
         Logger.startReciever()
-        startCompetitionTime = RobotController.get_monotonic_time() // 1000
-        Logger.periodicAfterUser(startCompetitionTime, 0)
-        stop = Logger.periodicBeforeUser()
-        if stop:
-            Logger.end()
-            return
 
+        # Robot init methods, as AdvantageKit's LoggedRobot runs them
+        initStart = RobotController.get_monotonic_time() // 1000
         if self.is_simulation():
             self.simulation_init()
+        initEnd = RobotController.get_monotonic_time() // 1000
 
-        self.initEnd = RobotController.get_monotonic_time() // 1000
-        Logger.periodicAfterUser(self.initEnd, 0)
+        # Save data from the init cycle
+        Logger.periodicAfterUser(initEnd - initStart, 0)
         print("Robot startup complete!")
         hal.observe_user_program_starting()
 
-        nextCycleNs = RobotController.get_monotonic_time() + self._periodNs
+        nextCycleNs = 0
         while True:
             # Wait for next cycle using HAL notifier for precise timing
             if self.useTiming:
                 currentTime = RobotController.get_monotonic_time()
-                # On a loop overrun, the alarm is due now, so the loop runs immediately
-                nextCycleNs = max(nextCycleNs, currentTime)
-                hal.set_notifier_alarm(self.notifier, nextCycleNs, 0, True, True)
-                if not wait_for_object(self.notifier):
-                    break
+                if nextCycleNs < currentTime:
+                    # Loop overrun, or the first cycle: start the next cycle immediately
+                    nextCycleNs = currentTime
+                else:
+                    hal.set_notifier_alarm(self.notifier, nextCycleNs, 0, True, True)
+                    if not wait_for_object(self.notifier):
+                        break
                 nextCycleNs += self._periodNs
 
             # Run logger pre-user code (load inputs from log or sensors)
             periodicBeforeStart = RobotController.get_monotonic_time() // 1000
-            stop = Logger.periodicBeforeUser()
+            if Logger.periodicBeforeUser():
+                # The replay reached its log's end, where AdvantageKit's Logger ends too
+                break
 
             # Execute user periodic code and measure timing
             userCodeStart = RobotController.get_monotonic_time() // 1000
@@ -87,7 +88,5 @@ class LoggedRobot(IterativeRobotBase):
             Logger.periodicAfterUser(
                 userCodeEnd - userCodeStart, userCodeStart - periodicBeforeStart
             )
-            if stop:
-                break
 
         Logger.end()

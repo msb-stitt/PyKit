@@ -1,12 +1,10 @@
-"""A robot for PyKit's replay test.
+"""The replay robot, as java/src/test/java/pykit/e2e/robots/ReplayRobot.java is in Java.
 
-It logs a sensor that only the simulation changes, and records outputs computed from that
-sensor, a gamepad and the robot's mode, so a replay reproduces them only when the log brings
-back what the robot read. PYKIT_TEST_MODE is "sim" or "replay"; PYKIT_TEST_LOG_DIR holds
-sim.wpilog and replay.wpilog.
+It logs a sensor that only the simulation changes, and records outputs computed from that sensor,
+a gamepad and the robot's mode, so a replay reproduces them only when the log brings back what
+the robot read.
 """
 
-import os
 from dataclasses import dataclass
 
 import wpilib
@@ -25,21 +23,20 @@ class SensorInputs:
     volts: float = 0.0
 
 
-class Robot(LoggedRobot):
-    def __init__(self) -> None:
+class ReplayRobot(LoggedRobot):
+    def __init__(self, log: str, replayOf: str | None = None) -> None:
+        """A robot logging to log, replaying replayOf's log unless it is None."""
         super().__init__()
         self.inputs = SensorInputs()
         self.sensorTicks = 0
         self.gamepad = wpilib.DriverStation.get_generic_hid(0)
-
-        folder = os.environ["PYKIT_TEST_LOG_DIR"]
-        if os.environ["PYKIT_TEST_MODE"] == "replay":
+        if replayOf is not None:
             self.useTiming = False
-            Logger.setReplaySource(WPILOGReader(os.path.join(folder, "sim.wpilog")))
-            Logger.addDataReciever(WPILOGWriter(os.path.join(folder, "replay.wpilog")))
-        else:
-            Logger.addDataReciever(WPILOGWriter(os.path.join(folder, "sim.wpilog")))
+            Logger.setReplaySource(WPILOGReader(replayOf))
+        Logger.addDataReciever(WPILOGWriter(log))
         Logger.start()
+        # The simulation's clock starts at the computer's, so the robot records time from its start
+        self.startS = wpilib.Timer.get_timestamp()
 
     def robot_periodic(self) -> None:
         if not Logger.isReplay():
@@ -54,4 +51,6 @@ class Robot(LoggedRobot):
         Logger.recordOutput("Out/Button2", self.gamepad.get_raw_button(2))
         Logger.recordOutput("Out/POV", self.gamepad.get_pov(0).value)
         Logger.recordOutput("Out/Enabled", self.is_enabled())
-        Logger.recordOutput("Out/TimestampS", wpilib.Timer.get_timestamp())
+        Logger.recordOutput(
+            "Out/TimestampS", wpilib.Timer.get_timestamp() - self.startS
+        )

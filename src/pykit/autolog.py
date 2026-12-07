@@ -261,6 +261,11 @@ def autologgable_output(cls):
     return cls
 
 
+def _logName(name: str) -> str:
+    """A field's name in the log: its first letter upper case, as AdvantageKit's @AutoLog names it."""
+    return name[:1].upper() + name[1:]
+
+
 def autolog(cls=None, /):
     """
     A class decorator that adds 'toLog' and 'fromLog' methods to a dataclass for automatic logging.
@@ -288,7 +293,7 @@ def autolog(cls=None, /):
             """
             for name in field_names:
                 value = getattr(self, name)
-                field_prefix = f"{prefix}/{name}"
+                field_prefix = f"{prefix}/{_logName(name)}"
                 if hasattr(value, "toLog"):
                     value.toLog(table, field_prefix)
                 else:
@@ -302,7 +307,7 @@ def autolog(cls=None, /):
             :param prefix: The prefix for the log entries.
             """
             for name in field_names:
-                field_prefix = f"{prefix}/{name}"
+                field_prefix = f"{prefix}/{_logName(name)}"
 
                 value = getattr(self, name)
                 # Recursively load nested autolog dataclasses
