@@ -151,6 +151,17 @@ class LogTable:
             )
         else:
             log_value = LogValue(value, typeStr, unit)
+            # An empty list carries no element type: it takes the key's, and is not logged
+            # where the key has none yet
+            if isinstance(value, list) and len(value) == 0:
+                currentVal = self.data.get(self.prefix + key)
+                if currentVal is None:
+                    return
+                log_value.log_type = currentVal.log_type
+                log_value.custom_type = currentVal.custom_type
+                if currentVal.custom_type.startswith("struct"):
+                    # Struct logging uses raw bytes, so empty array needs empty bytes
+                    log_value.value = b""
         self.putValue(key, log_value)
 
     def putValue(self, key: str, log_value: LogValue):
@@ -160,18 +171,6 @@ class LogTable:
         :param key: The key for the log entry.
         :param log_value: The `LogValue` object to be stored.
         """
-        # Handle empty array edge case - match type to previous entry to avoid type mismatch
-        if isinstance(log_value.value, list) and len(log_value.value) == 0:
-            currentVal = self.data.get(self.prefix + key)
-            if currentVal is not None:
-                log_value.log_type = currentVal.log_type
-                log_value.custom_type = currentVal.custom_type
-                if currentVal.custom_type.startswith("struct"):
-                    # Struct logging uses raw bytes, so empty array needs empty bytes
-                    log_value.value = b""
-            else:
-                # Don't log if no previous entry to match type against
-                return
         if self.writeAllowed(key, log_value.log_type, log_value.custom_type):
             self.data[self.prefix + key] = log_value
         else:

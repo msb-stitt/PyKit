@@ -24,10 +24,15 @@ from wpilib import POVDirection, RobotController
 from wpilib.simulation import DriverStationSim
 
 from robots.drive import DriveRobot
-from robots import values
+from robots import inputs, values
+from robots.inputs import InputsRobot
 from robots.replay import ReplayRobot
 from robots.values import ValuesRobot
 
+from pykit.alertlogger import AlertLogger
+from pykit.autolog import AutoLogOutputManager
+from pykit.inputs.loggablepowerdistribution import LoggedPowerDistribution
+from pykit.inputs.loggablesystemstats import LoggedSystemStats
 from pykit.loggedrobot import LoggedRobot
 from pykit.logger import Logger
 from pykit.logtable import LogTable
@@ -37,6 +42,7 @@ ROBOTS: dict[str, Callable[[str, str | None], LoggedRobot]] = {
     "drive": DriveRobot,
     "replay": ReplayRobot,
     "values": ValuesRobot,
+    "inputs": InputsRobot,
 }
 NO_ALARM = 2**63 - 1
 MAX_NOTIFIERS = 16
@@ -90,7 +96,7 @@ def run(scenario: dict[str, Any], log: str) -> None:
 
     try:
         for step in scenario["steps"]:
-            {"run": _run, "joystick": _joystick, "output": _output}[step["op"]](step)
+            STEPS[step["op"]](step)
     finally:
         robot.end_competition()
         thread.join(10)
@@ -129,6 +135,51 @@ def _output(step: dict[str, Any]) -> None:
     """Gives the values robot an output to record on its next cycle."""
     _awaitCycleEnd()
     values.PENDING.put(step)
+
+
+def _input(step: dict[str, Any]) -> None:
+    """Gives the inputs robot an input or an alert to take on its next cycle."""
+    _awaitCycleEnd()
+    inputs.PENDING.put(step)
+
+
+def _match(step: dict[str, Any]) -> None:
+    """Sets the match's data, as a field management system would."""
+    DriverStationSim.set_event_name(step["eventName"])
+    DriverStationSim.set_game_data(step["gameData"])
+    DriverStationSim.set_match_number(step["matchNumber"])
+    DriverStationSim.set_replay_number(step["replayNumber"])
+    DriverStationSim.set_match_type(getattr(wpilib.MatchType, step["matchType"]))
+    DriverStationSim.set_match_time(step["matchTime"])
+    DriverStationSim.set_alliance_station_id(
+        getattr(hal.AllianceStationID, step["allianceStation"])
+    )
+    DriverStationSim.set_e_stop(step["eStop"])
+    DriverStationSim.set_fms_attached(step["fmsAttached"])
+
+
+def _touchpad(step: dict[str, Any]) -> None:
+    """Sets joystick 0's name, type and touchpads: their count, each one's fingers, and each
+    finger."""
+    DriverStationSim.set_joystick_name(0, step["name"])
+    DriverStationSim.set_joystick_gamepad_type(0, step["type"])
+    DriverStationSim.set_joystick_is_gamepad(0, step["isGamepad"])
+    # RobotPy's binding passes one finger count, from which the HAL reads one for each touchpad
+    counts = (ctypes.c_uint8 * step["count"])(*[step["fingers"]] * step["count"])
+    _halLibrary().HALSIM_SetJoystickTouchpadCounts(
+        ctypes.c_int32(0), ctypes.c_uint8(step["count"]), counts
+    )
+    for t, f, down, x, y in step["touches"]:
+        hal.simulation.set_joystick_touchpad_finger(0, t, f, down, x, y)
+
+
+def _powerDistribution(step: dict[str, Any]) -> None:
+    """Sets power distribution module 1's voltage, temperature and channel currents."""
+    sim = wpilib.simulation.PowerDistributionSim(1)
+    sim.set_voltage(step["voltage"])
+    sim.set_temperature(step["temperature"])
+    for channel, current in enumerate(step["currents"]):
+        sim.set_current(channel, current)
 
 
 def _awaitCycleEnd() -> None:
@@ -178,6 +229,11 @@ def _reset() -> None:
     Logger.metadata = {}
     Logger.dataRecievers = []
     Logger.dashboardInputs = []
+    AlertLogger.knownGroups = set()
+    LoggedSystemStats.imus = {}
+    LoggedSystemStats.lastNTRemoteIds = set()
+    AutoLogOutputManager.root_cache = []
+    LoggedPowerDistribution.instance = None
     gc.collect()
     wpilib.DriverStationBackend.reset_cached_hid_data()
     nt = ntcore.NetworkTableInstance.get_default()
@@ -187,3 +243,16 @@ def _reset() -> None:
     hal.simulation.cancel_all_sim_periodic_callbacks()
     hal.simulation.reset_global_handles()
     hal.simulation.reset_all_sim_data()
+    wpilib.simulation.AlertSim.reset_data()
+
+
+STEPS: dict[str, Callable[[dict[str, Any]], None]] = {
+    "run": _run,
+    "joystick": _joystick,
+    "output": _output,
+    "input": _input,
+    "alert": _input,
+    "match": _match,
+    "touchpad": _touchpad,
+    "pd": _powerDistribution,
+}

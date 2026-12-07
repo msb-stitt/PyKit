@@ -322,9 +322,11 @@ class Logger:
             systemStart = RobotController.get_monotonic_time()
             if not cls.isReplay():
                 LoggedSystemStats.saveToTable(cls.entry.getSubTable("SystemStats"))
-                LoggedPowerDistribution.getInstance().saveToTable(
-                    cls.entry.getSubTable("PowerDistribution")
-                )
+                loggedPowerDistribution = LoggedPowerDistribution.getInstance()
+                if loggedPowerDistribution is not None:
+                    loggedPowerDistribution.saveToTable(
+                        cls.entry.getSubTable("PowerDistribution")
+                    )
             autoLogStart = RobotController.get_monotonic_time()
             # Publish all auto-logged outputs
             AutoLogOutputManager.publish_all(cls.outputTable)

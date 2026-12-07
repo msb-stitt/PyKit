@@ -1,0 +1,320 @@
+{
+ "about": "The inputs robot: each @AutoLog input type set and changed, its echo, an @AutoLogOutput method, alerts in the default group and another, AdvantageKit's own group left out, since PyKit raises no alert of its own, the match's data, a gamepad with touchpads, buttons, axes and a POV, a power distribution module, and the system stats both libraries read; replayed. The system stats each library reads from another source in simulation are compared by type and unit alone. Written by hand.",
+ "robot": "inputs",
+ "compare": [
+  "/DriverStation/",
+  "/PowerDistribution/",
+  "/Inputs/",
+  "/RealOutputs/Echo/",
+  "/RealOutputs/Auto/",
+  "/RealOutputs/Alerts/",
+  "/RealOutputs/AlertGroups/Arm/",
+  "/SystemStats/BatteryVoltage",
+  "/SystemStats/Faults/Brownout",
+  "/SystemStats/3v3Current",
+  "/SystemStats/IMU/",
+  "/SystemStats/CPU/Temperature",
+  "/SystemStats/EpochTime",
+  "/SystemStats/TeamNumber",
+  "/SystemStats/Versions/WPILib",
+  "/SystemStats/NTClients/"
+ ],
+ "typesOnly": [
+  "/SystemStats/CPU/Temperature",
+  "/SystemStats/EpochTime",
+  "/SystemStats/TeamNumber",
+  "/SystemStats/Versions/WPILib"
+ ],
+ "replay": [
+  "/Inputs/",
+  "/ReplayOutputs/Echo/",
+  "/ReplayOutputs/Auto/"
+ ],
+ "steps": [
+  {
+   "op": "run",
+   "seconds": 0.1,
+   "enabled": false
+  },
+  {
+   "op": "match",
+   "eventName": "MIWLT",
+   "gameData": "B",
+   "matchNumber": 12,
+   "replayNumber": 1,
+   "matchType": "QUALIFICATION",
+   "matchTime": 135.0,
+   "allianceStation": "BLUE_2",
+   "eStop": false,
+   "fmsAttached": true
+  },
+  {
+   "op": "touchpad",
+   "name": "Test pad",
+   "type": 1,
+   "isGamepad": true,
+   "count": 2,
+   "fingers": 2,
+   "touches": [
+    [
+     0,
+     0,
+     true,
+     0.25,
+     0.75
+    ],
+    [
+     1,
+     1,
+     false,
+     0.5,
+     0.125
+    ]
+   ]
+  },
+  {
+   "op": "joystick",
+   "axesAvailable": 7,
+   "buttonsAvailable": 15,
+   "povsAvailable": 1,
+   "axes": {
+    "0": 0.5,
+    "1": -0.25,
+    "2": 1.0
+   },
+   "buttons": {
+    "0": true,
+    "2": true
+   },
+   "povs": {
+    "0": "UP_RIGHT"
+   }
+  },
+  {
+   "op": "pd",
+   "voltage": 11.5,
+   "temperature": 31.5,
+   "currents": [
+    1.5,
+    0.0,
+    2.25,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.0
+   ]
+  },
+  {
+   "op": "input",
+   "field": "number",
+   "value": 1.5
+  },
+  {
+   "op": "input",
+   "field": "integer",
+   "value": 7
+  },
+  {
+   "op": "input",
+   "field": "flag",
+   "value": true
+  },
+  {
+   "op": "input",
+   "field": "text",
+   "value": "abc"
+  },
+  {
+   "op": "input",
+   "field": "numbers",
+   "value": [
+    0.5,
+    -1.0
+   ]
+  },
+  {
+   "op": "input",
+   "field": "integers",
+   "value": [
+    3,
+    -4
+   ]
+  },
+  {
+   "op": "input",
+   "field": "flags",
+   "value": [
+    true,
+    false
+   ]
+  },
+  {
+   "op": "input",
+   "field": "texts",
+   "value": [
+    "x",
+    "y"
+   ]
+  },
+  {
+   "op": "input",
+   "field": "pose",
+   "value": [
+    1.0,
+    2.0,
+    0.5
+   ]
+  },
+  {
+   "op": "input",
+   "field": "poses",
+   "value": [
+    [
+     1.0,
+     2.0,
+     0.5
+    ],
+    [
+     3.0,
+     4.0,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "op": "alert",
+   "group": "Alerts",
+   "id": "low",
+   "text": "Battery low",
+   "level": "HIGH",
+   "active": true
+  },
+  {
+   "op": "alert",
+   "group": "Arm",
+   "id": "stall",
+   "text": "Arm stalled",
+   "level": "MEDIUM",
+   "active": true
+  },
+  {
+   "op": "alert",
+   "group": "Arm",
+   "id": "note",
+   "text": "Arm homed",
+   "level": "LOW",
+   "active": true
+  },
+  {
+   "op": "alert",
+   "group": "Arm",
+   "id": "limit",
+   "text": "Arm at limit",
+   "level": "MEDIUM",
+   "active": true
+  },
+  {
+   "op": "run",
+   "seconds": 0.1,
+   "enabled": true
+  },
+  {
+   "op": "input",
+   "field": "number",
+   "value": -2.0
+  },
+  {
+   "op": "input",
+   "field": "texts",
+   "value": []
+  },
+  {
+   "op": "input",
+   "field": "poses",
+   "value": []
+  },
+  {
+   "op": "input",
+   "field": "flags",
+   "value": []
+  },
+  {
+   "op": "alert",
+   "group": "Alerts",
+   "id": "low",
+   "text": "Battery low",
+   "level": "HIGH",
+   "active": false
+  },
+  {
+   "op": "pd",
+   "voltage": 10.0,
+   "temperature": 31.5,
+   "currents": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "op": "match",
+   "eventName": "MIWLT",
+   "gameData": "B",
+   "matchNumber": 12,
+   "replayNumber": 1,
+   "matchType": "QUALIFICATION",
+   "matchTime": 100.0,
+   "allianceStation": "BLUE_2",
+   "eStop": false,
+   "fmsAttached": true
+  },
+  {
+   "op": "run",
+   "seconds": 0.1,
+   "enabled": true
+  },
+  {
+   "op": "run",
+   "seconds": 0.1,
+   "enabled": false
+  }
+ ]
+}

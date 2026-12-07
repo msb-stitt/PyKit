@@ -24,7 +24,11 @@ def test_scenario_matches_advantagekit(name: str, tmp_path: Path):
     scenario = json.loads((E2E / "scenarios" / f"{name}.json").read_text())
     log = tmp_path / f"{name}.wpilog"
     runner.run(scenario, str(log))
-    ours = {"log": logtrace.decode(str(log), scenario["compare"])}
+    ours = {
+        "log": logtrace.decode(
+            str(log), scenario["compare"], tuple(scenario.get("typesOnly", ()))
+        )
+    }
     if "replay" in scenario:
         replay = tmp_path / f"{name}_replay.wpilog"
         runner.replay(scenario, str(replay), str(log))

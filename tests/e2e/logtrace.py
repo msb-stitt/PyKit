@@ -21,8 +21,12 @@ ARRAYS = {
 }
 
 
-def decode(path: str, prefixes: list[str]) -> dict[str, dict[str, Any]]:
-    """The entries of the log at path whose names start with one of prefixes."""
+def decode(
+    path: str, prefixes: list[str], typesOnly: tuple[str, ...] = ()
+) -> dict[str, dict[str, Any]]:
+    """The entries of the log at path whose names start with one of prefixes, with no records for
+    those whose names start with one of typesOnly, whose values the two libraries read from
+    different sources."""
     byId: dict[int, dict[str, Any]] = {}
     trace: dict[str, dict[str, Any]] = {}
     base = None
@@ -53,6 +57,9 @@ def decode(path: str, prefixes: list[str]) -> dict[str, dict[str, Any]]:
                     timestampBase = value
                 value -= timestampBase
             entry["records"].append([record.get_timestamp() - base, value])
+    for name, entry in trace.items():
+        if name.startswith(typesOnly):
+            entry["records"] = []
     return dict(sorted(trace.items()))
 
 

@@ -1,0 +1,936 @@
+{
+  "log" : {
+    "/DriverStation/AllianceStation" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/DSAttached" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, true ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/EmergencyStop" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Enabled" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/EventName" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "MIWLT" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/FMSAttached" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/GameData" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "B" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/Joystick0/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 7 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick0/AxisRawValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ], [ 120000000, [ 0, 0, 0 ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick0/AxisValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ], [ 120000000, [ 0.5, -0.25, 1.0 ] ] ],
+      "type" : "float[]"
+    },
+    "/DriverStation/Joystick0/ButtonValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick0/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 15 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick0/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick0/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "Test pad" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/Joystick0/POVValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ], [ 120000000, [ 3 ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick0/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick0/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick0/Touchpad/0/Finger/0/Down" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick0/Touchpad/0/Finger/0/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 0.25 ] ],
+      "type" : "float"
+    },
+    "/DriverStation/Joystick0/Touchpad/0/Finger/0/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 0.75 ] ],
+      "type" : "float"
+    },
+    "/DriverStation/Joystick0/Touchpad/0/Finger/1/Down" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick0/Touchpad/0/Finger/1/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 0.0 ] ],
+      "type" : "float"
+    },
+    "/DriverStation/Joystick0/Touchpad/0/Finger/1/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 0.0 ] ],
+      "type" : "float"
+    },
+    "/DriverStation/Joystick0/Touchpad/0/FingerCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 2 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick0/Touchpad/1/Finger/0/Down" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick0/Touchpad/1/Finger/0/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 0.0 ] ],
+      "type" : "float"
+    },
+    "/DriverStation/Joystick0/Touchpad/1/Finger/0/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 0.0 ] ],
+      "type" : "float"
+    },
+    "/DriverStation/Joystick0/Touchpad/1/Finger/1/Down" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick0/Touchpad/1/Finger/1/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 0.5 ] ],
+      "type" : "float"
+    },
+    "/DriverStation/Joystick0/Touchpad/1/Finger/1/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 0.125 ] ],
+      "type" : "float"
+    },
+    "/DriverStation/Joystick0/Touchpad/1/FingerCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, 2 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick0/TouchpadCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 2 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick0/Type" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick1/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick1/AxisRawValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick1/AxisValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "float[]"
+    },
+    "/DriverStation/Joystick1/ButtonValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick1/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick1/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick1/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/Joystick1/POVValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick1/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick1/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick1/TouchpadCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick1/Type" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick2/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick2/AxisRawValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick2/AxisValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "float[]"
+    },
+    "/DriverStation/Joystick2/ButtonValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick2/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick2/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick2/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/Joystick2/POVValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick2/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick2/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick2/TouchpadCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick2/Type" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick3/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick3/AxisRawValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick3/AxisValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "float[]"
+    },
+    "/DriverStation/Joystick3/ButtonValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick3/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick3/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick3/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/Joystick3/POVValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick3/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick3/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick3/TouchpadCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick3/Type" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick4/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick4/AxisRawValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick4/AxisValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "float[]"
+    },
+    "/DriverStation/Joystick4/ButtonValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick4/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick4/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick4/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/Joystick4/POVValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick4/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick4/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick4/TouchpadCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick4/Type" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick5/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick5/AxisRawValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick5/AxisValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "float[]"
+    },
+    "/DriverStation/Joystick5/ButtonValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick5/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick5/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/DriverStation/Joystick5/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/Joystick5/POVValues" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ ] ] ],
+      "type" : "int64[]"
+    },
+    "/DriverStation/Joystick5/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick5/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick5/TouchpadCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/Joystick5/Type" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/MatchNumber" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 12 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/MatchTime" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"seconds\"}",
+      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ] ],
+      "type" : "double"
+    },
+    "/DriverStation/MatchType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 2 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/OpMode" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/DriverStation/OpModeId" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/ReplayNumber" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/DriverStation/RobotMode" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "TELEOPERATED" ] ],
+      "type" : "string"
+    },
+    "/Inputs/Flag" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/Inputs/Flags" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ false ] ], [ 120000000, [ true, false ] ], [ 220000000, [ ] ] ],
+      "type" : "boolean[]"
+    },
+    "/Inputs/Integer" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 7 ] ],
+      "type" : "int64"
+    },
+    "/Inputs/Integers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0 ] ], [ 120000000, [ 3, -4 ] ] ],
+      "type" : "int64[]"
+    },
+    "/Inputs/Number" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 1.5 ], [ 220000000, -2.0 ] ],
+      "type" : "double"
+    },
+    "/Inputs/Numbers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ], [ 120000000, [ 0.5, -1.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/Inputs/Pose" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0, 0.0, 0.0 ] ], [ 120000000, [ 1.0, 2.0, 0.5 ] ] ],
+      "type" : "struct:Pose2d"
+    },
+    "/Inputs/Poses" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ [ 0.0, 0.0, 0.0 ] ] ], [ 120000000, [ [ 1.0, 2.0, 0.5 ], [ 3.0, 4.0, -1.0 ] ] ], [ 220000000, [ ] ] ],
+      "type" : "struct:Pose2d[]"
+    },
+    "/Inputs/Text" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "abc" ] ],
+      "type" : "string"
+    },
+    "/Inputs/Texts" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ], [ 120000000, [ "x", "y" ] ], [ 220000000, [ ] ] ],
+      "type" : "string[]"
+    },
+    "/PowerDistribution/ChannelCount" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 24 ] ],
+      "type" : "int64"
+    },
+    "/PowerDistribution/ChannelCurrent" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ] ], [ 120000000, [ 1.5, 0.0, 2.25, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0 ] ], [ 220000000, [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/PowerDistribution/Faults" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/PowerDistribution/StickyFaults" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/PowerDistribution/Temperature" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 31.5 ] ],
+      "type" : "double"
+    },
+    "/PowerDistribution/TotalCurrent" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 7.75 ], [ 220000000, 0.0 ] ],
+      "type" : "double"
+    },
+    "/PowerDistribution/TotalEnergy" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/PowerDistribution/TotalPower" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 89.125 ], [ 220000000, 0.0 ] ],
+      "type" : "double"
+    },
+    "/PowerDistribution/Voltage" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 12.0 ], [ 120000000, 11.5 ], [ 220000000, 10.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/AlertGroups/Arm/.type" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, "Alerts" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/AlertGroups/Arm/errors" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/AlertGroups/Arm/infos" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ "Arm homed" ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/AlertGroups/Arm/warnings" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ "Arm at limit", "Arm stalled" ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/Alerts/.type" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, "Alerts" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/Alerts/errors" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ "Battery low" ] ], [ 220000000, [ ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/Alerts/infos" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/Alerts/warnings" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/Auto/Sum" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 8.5 ], [ 220000000, 5.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Echo/Flag" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/Echo/Flags" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ false ] ], [ 120000000, [ true, false ] ], [ 220000000, [ ] ] ],
+      "type" : "boolean[]"
+    },
+    "/RealOutputs/Echo/Integer" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 7 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/Echo/Integers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0 ] ], [ 120000000, [ 3, -4 ] ] ],
+      "type" : "int64[]"
+    },
+    "/RealOutputs/Echo/Number" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 1.5 ], [ 220000000, -2.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Echo/Numbers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ], [ 120000000, [ 0.5, -1.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/Echo/Pose" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0, 0.0, 0.0 ] ], [ 120000000, [ 1.0, 2.0, 0.5 ] ] ],
+      "type" : "struct:Pose2d"
+    },
+    "/RealOutputs/Echo/Poses" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ [ 0.0, 0.0, 0.0 ] ] ], [ 120000000, [ [ 1.0, 2.0, 0.5 ], [ 3.0, 4.0, -1.0 ] ] ], [ 220000000, [ ] ] ],
+      "type" : "struct:Pose2d[]"
+    },
+    "/RealOutputs/Echo/Text" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "abc" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/Echo/Texts" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ], [ 120000000, [ "x", "y" ] ], [ 220000000, [ ] ] ],
+      "type" : "string[]"
+    },
+    "/SystemStats/3v3Current" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"amps\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/BatteryVoltage" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"volts\"}",
+      "records" : [ [ 0, 12.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/CPU/Temperature" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"celcius\"}",
+      "records" : [ ],
+      "type" : "double"
+    },
+    "/SystemStats/EpochTime" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"microseconds\"}",
+      "records" : [ ],
+      "type" : "double"
+    },
+    "/SystemStats/EpochTimeValid" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ ],
+      "type" : "boolean"
+    },
+    "/SystemStats/Faults/Brownout" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/SystemStats/IMU/AccelRaw/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"G\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/AccelRaw/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"G\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/AccelRaw/Z" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"G\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/Gyro3d" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "000000000000f03f000000000000000000000000000000000000000000000000" ] ],
+      "type" : "struct:Rotation3d"
+    },
+    "/SystemStats/IMU/GyroEuler/Flat/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroEuler/Flat/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroEuler/Flat/Z" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroEuler/Landscape/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroEuler/Landscape/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroEuler/Landscape/Z" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroEuler/Portrait/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroEuler/Portrait/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroEuler/Portrait/Z" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroRates/X" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians per second\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroRates/Y" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians per second\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroRates/Z" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"radians per second\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/SystemStats/IMU/GyroYaw/Flat" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "struct:Rotation2d"
+    },
+    "/SystemStats/IMU/GyroYaw/Landscape" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "struct:Rotation2d"
+    },
+    "/SystemStats/IMU/GyroYaw/Portrait" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "struct:Rotation2d"
+    },
+    "/SystemStats/TeamNumber" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ ],
+      "type" : "int64"
+    },
+    "/SystemStats/Versions/WPILib" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ ],
+      "type" : "string"
+    }
+  },
+  "replay" : {
+    "/Inputs/Flag" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/Inputs/Flags" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ false ] ], [ 120000000, [ true, false ] ], [ 220000000, [ ] ] ],
+      "type" : "boolean[]"
+    },
+    "/Inputs/Integer" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 7 ] ],
+      "type" : "int64"
+    },
+    "/Inputs/Integers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0 ] ], [ 120000000, [ 3, -4 ] ] ],
+      "type" : "int64[]"
+    },
+    "/Inputs/Number" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 1.5 ], [ 220000000, -2.0 ] ],
+      "type" : "double"
+    },
+    "/Inputs/Numbers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ], [ 120000000, [ 0.5, -1.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/Inputs/Pose" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0, 0.0, 0.0 ] ], [ 120000000, [ 1.0, 2.0, 0.5 ] ] ],
+      "type" : "struct:Pose2d"
+    },
+    "/Inputs/Poses" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ [ 0.0, 0.0, 0.0 ] ] ], [ 120000000, [ [ 1.0, 2.0, 0.5 ], [ 3.0, 4.0, -1.0 ] ] ], [ 220000000, [ ] ] ],
+      "type" : "struct:Pose2d[]"
+    },
+    "/Inputs/Text" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "abc" ] ],
+      "type" : "string"
+    },
+    "/Inputs/Texts" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ], [ 120000000, [ "x", "y" ] ], [ 220000000, [ ] ] ],
+      "type" : "string[]"
+    },
+    "/ReplayOutputs/Auto/Sum" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 8.5 ], [ 220000000, 5.0 ] ],
+      "type" : "double"
+    },
+    "/ReplayOutputs/Echo/Flag" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/Echo/Flags" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ false ] ], [ 120000000, [ true, false ] ], [ 220000000, [ ] ] ],
+      "type" : "boolean[]"
+    },
+    "/ReplayOutputs/Echo/Integer" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 7 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/Echo/Integers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0 ] ], [ 120000000, [ 3, -4 ] ] ],
+      "type" : "int64[]"
+    },
+    "/ReplayOutputs/Echo/Number" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 1.5 ], [ 220000000, -2.0 ] ],
+      "type" : "double"
+    },
+    "/ReplayOutputs/Echo/Numbers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ], [ 120000000, [ 0.5, -1.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/Echo/Pose" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0, 0.0, 0.0 ] ], [ 120000000, [ 1.0, 2.0, 0.5 ] ] ],
+      "type" : "struct:Pose2d"
+    },
+    "/ReplayOutputs/Echo/Poses" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ [ 0.0, 0.0, 0.0 ] ] ], [ 120000000, [ [ 1.0, 2.0, 0.5 ], [ 3.0, 4.0, -1.0 ] ] ], [ 220000000, [ ] ] ],
+      "type" : "struct:Pose2d[]"
+    },
+    "/ReplayOutputs/Echo/Text" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "abc" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/Echo/Texts" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ], [ 120000000, [ "x", "y" ] ], [ 220000000, [ ] ] ],
+      "type" : "string[]"
+    }
+  }
+}

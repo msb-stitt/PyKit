@@ -14,12 +14,17 @@ import java.nio.file.Path;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.driverstation.POVDirection;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
+import org.wpilib.hardware.hal.simulation.DriverStationDataJNI;
+import org.wpilib.hardware.hal.simulation.PowerDistributionDataJNI;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 import org.wpilib.system.RobotController;
 import pykit.e2e.robots.DriveRobot;
+import pykit.e2e.robots.InputsRobot;
 import pykit.e2e.robots.ReplayRobot;
 import pykit.e2e.robots.ValuesRobot;
 
@@ -58,6 +63,7 @@ public final class ScenarioMain {
           case "replay" -> new ReplayRobot(log, replayOf);
           case "drive" -> new DriveRobot(log, replayOf);
           case "values" -> new ValuesRobot(log, replayOf);
+          case "inputs" -> new InputsRobot(log, replayOf);
           default -> throw new IllegalArgumentException(scenario.get("robot").asText());
         };
     Thread thread = new Thread(robot::startCompetition, "robot");
@@ -82,6 +88,13 @@ public final class ScenarioMain {
           awaitCycleEnd();
           ValuesRobot.PENDING.add(step);
         }
+        case "input", "alert" -> {
+          awaitCycleEnd();
+          InputsRobot.PENDING.add(step);
+        }
+        case "match" -> match(step);
+        case "touchpad" -> touchpad(step);
+        case "pd" -> powerDistribution(step);
         default -> throw new IllegalArgumentException(step.get("op").asText());
       }
     }
@@ -93,6 +106,46 @@ public final class ScenarioMain {
       throw new IllegalStateException("the robot did not end");
     }
     System.exit(0);
+  }
+
+  /** Sets the match's data, as a field management system would. */
+  private static void match(JsonNode step) {
+    DriverStationSim.setEventName(step.get("eventName").asText());
+    DriverStationSim.setGameData(step.get("gameData").asText());
+    DriverStationSim.setMatchNumber(step.get("matchNumber").asInt());
+    DriverStationSim.setReplayNumber(step.get("replayNumber").asInt());
+    DriverStationSim.setMatchType(MatchType.valueOf(step.get("matchType").asText()));
+    DriverStationSim.setMatchTime(step.get("matchTime").asDouble());
+    DriverStationSim.setAllianceStationId(
+        AllianceStationID.valueOf(step.get("allianceStation").asText()));
+    DriverStationSim.setEStop(step.get("eStop").asBoolean());
+    DriverStationSim.setFmsAttached(step.get("fmsAttached").asBoolean());
+  }
+
+  /** Sets joystick 0's name, type and touchpads: their count, each one's fingers, and each finger. */
+  private static void touchpad(JsonNode step) {
+    DriverStationSim.setJoystickName(0, step.get("name").asText());
+    DriverStationSim.setJoystickGamepadType(0, step.get("type").asInt());
+    DriverStationSim.setJoystickIsGamepad(0, step.get("isGamepad").asBoolean());
+    int count = step.get("count").asInt();
+    int[] fingers = new int[count];
+    java.util.Arrays.fill(fingers, step.get("fingers").asInt());
+    DriverStationDataJNI.setTouchpadCounts(0, count, fingers);
+    for (JsonNode f : step.get("touches")) {
+      DriverStationDataJNI.setTouchpadFinger(
+          0, f.get(0).asInt(), f.get(1).asInt(), f.get(2).asBoolean(),
+          (float) f.get(3).asDouble(), (float) f.get(4).asDouble());
+    }
+  }
+
+  /** Sets power distribution module 1's voltage, temperature and channel currents. */
+  private static void powerDistribution(JsonNode step) {
+    PowerDistributionDataJNI.setVoltage(1, step.get("voltage").asDouble());
+    PowerDistributionDataJNI.setTemperature(1, step.get("temperature").asDouble());
+    JsonNode currents = step.get("currents");
+    for (int i = 0; i < currents.size(); i++) {
+      PowerDistributionDataJNI.setCurrent(1, i, currents.get(i).asDouble());
+    }
   }
 
   /** Runs the robot for a number of seconds, enabled or not, one loop period at a time. */

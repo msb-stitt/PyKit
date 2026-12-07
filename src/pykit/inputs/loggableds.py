@@ -1,3 +1,11 @@
+import ctypes
+import struct
+import sys
+from pathlib import Path
+
+import hal
+import hal.simulation
+import native.wpihal
 from hal import AllianceStationID, RobotMode
 from wpilib import Alliance, DriverStationBackend, MatchType, POVDirection
 from wpilib.simulation import DriverStationSim
@@ -33,11 +41,11 @@ class LoggedDriverStation:
         table.put("MatchNumber", DriverStationBackend.get_match_number())
         table.put("ReplayNumber", DriverStationBackend.get_replay_number())
         table.put("MatchType", DriverStationBackend.get_match_type().value)
-        table.put("MatchTime", DriverStationBackend.get_match_time())
+        table.put("MatchTime", DriverStationBackend.get_match_time(), unit="seconds")
 
         controlWord = DriverStationBackend.get_control_word()
         table.put("Enabled", controlWord.is_enabled())
-        table.put("RobotMode", controlWord.get_robot_mode().value)
+        table.put("RobotMode", controlWord.get_robot_mode().name)
         table.put("OpModeId", controlWord.get_opmode_id())
         table.put("OpMode", DriverStationBackend.get_opmode())  # Not replayed
         table.put("EmergencyStop", controlWord.is_e_stopped())
@@ -61,29 +69,52 @@ class LoggedDriverStation:
             )
             joystickTable.put("ButtonValues", DriverStationBackend.get_stick_buttons(i))
 
-            # Log POV (D-pad) values
-            povsAvailable = DriverStationBackend.get_stick_povs_available(i)
-            joystickTable.put("POVsAvailable", povsAvailable)
-            povValues = [
-                DriverStationBackend.get_stick_pov(i, j).value
-                for j in range(povsAvailable.bit_length())
-            ]
+            povs = hal.JoystickPOVs()
+            hal.get_joystick_povs(i, povs)
+            joystickTable.put("POVsAvailable", povs.available)
             joystickTable.putValue(
                 "POVValues",
-                LogValue.withType(LogValue.LoggableType.IntegerArray, povValues),
+                LogValue.withType(
+                    LogValue.LoggableType.IntegerArray,
+                    list(povs.povs[: _count(povs.available)]),
+                ),
             )
 
-            # Log axis values
-            axesAvailable = DriverStationBackend.get_stick_axes_available(i)
-            joystickTable.put("AxesAvailable", axesAvailable)
-            axisValues = [
-                DriverStationBackend.get_stick_axis(i, j)
-                for j in range(axesAvailable.bit_length())
-            ]
+            axes = hal.JoystickAxes()
+            hal.get_joystick_axes(i, axes)
+            joystickTable.put("AxesAvailable", axes.available)
             joystickTable.putValue(
                 "AxisValues",
-                LogValue.withType(LogValue.LoggableType.DoubleArray, axisValues),
+                LogValue.withType(
+                    LogValue.LoggableType.FloatArray,
+                    list(axes.axes[: _count(axes.available)]),
+                ),
             )
+            joystickTable.putValue(
+                "AxisRawValues",
+                LogValue.withType(
+                    LogValue.LoggableType.IntegerArray,
+                    list(axes.raw[: _count(axes.available)]),
+                ),
+            )
+
+            touchpads = hal.JoystickTouchpads()
+            hal.get_joystick_touchpads(i, touchpads)
+            joystickTable.put("TouchpadCount", touchpads.count)
+            pads = bytes(touchpads.touchpads.cast("B"))
+            for t in range(touchpads.count):
+                fingerCount, *fingers = _TOUCHPAD.unpack_from(pads, t * _TOUCHPAD.size)
+                joystickTable.put(f"Touchpad/{t}/FingerCount", fingerCount)
+                for f in range(fingerCount):
+                    down, x, y = fingers[3 * f : 3 * f + 3]
+                    prefix = f"Touchpad/{t}/Finger/{f}/"
+                    joystickTable.put(prefix + "Down", down != 0)
+                    joystickTable.putValue(
+                        prefix + "X", LogValue.withType(LogValue.LoggableType.Float, x)
+                    )
+                    joystickTable.putValue(
+                        prefix + "Y", LogValue.withType(LogValue.LoggableType.Float, y)
+                    )
 
     @classmethod
     def loadFromTable(cls, table: LogTable):
@@ -105,7 +136,9 @@ class LoggedDriverStation:
         DriverStationSim.set_match_time(table.get("MatchTime", -1.0))
 
         DriverStationSim.set_enabled(table.get("Enabled", False))
-        DriverStationSim.set_robot_mode(RobotMode(table.get("RobotMode", 0)))
+        DriverStationSim.set_robot_mode(
+            RobotMode.__members__.get(table.get("RobotMode", ""), RobotMode.UNKNOWN)
+        )
         DriverStationSim.set_opmode(table.get("OpModeId", 0))
         DriverStationSim.set_e_stop(table.get("EmergencyStop", False))
         DriverStationSim.set_fms_attached(table.get("FMSAttached", False))
@@ -144,6 +177,57 @@ class LoggedDriverStation:
             for j, axisValue in enumerate(joystickTable.get("AxisValues", [])):
                 DriverStationSim.set_joystick_axis(i, j, axisValue)
 
+            touchpadCount = joystickTable.get("TouchpadCount", 0)
+            fingerCounts = [
+                joystickTable.get(f"Touchpad/{t}/FingerCount", 0)
+                for t in range(touchpadCount)
+            ]
+            _setTouchpadCounts(i, fingerCounts)
+            for t, fingerCount in enumerate(fingerCounts):
+                for f in range(fingerCount):
+                    prefix = f"Touchpad/{t}/Finger/{f}/"
+                    hal.simulation.set_joystick_touchpad_finger(
+                        i,
+                        t,
+                        f,
+                        joystickTable.get(prefix + "Down", False),
+                        joystickTable.get(prefix + "X", 0.0),
+                        joystickTable.get(prefix + "Y", 0.0),
+                    )
+
         # Notify driver station of updated data
         if dsAttached:
             DriverStationSim.notify_new_data()
+
+
+def _setTouchpadCounts(stick: int, fingerCounts: list[int]) -> None:
+    """Sets a joystick's touchpads, each with its own finger count, by the HAL's
+    HALSIM_SetJoystickTouchpadCounts. RobotPy's binding of it passes one count, from which the
+    HAL reads a count for each touchpad."""
+    counts = (ctypes.c_uint8 * max(len(fingerCounts), 1))(*fingerCounts)
+    _halLibrary().HALSIM_SetJoystickTouchpadCounts(
+        ctypes.c_int32(stick), ctypes.c_uint8(len(fingerCounts)), counts
+    )
+
+
+def _halLibrary() -> ctypes.CDLL:
+    """The HAL's own library, which RobotPy's native.wpihal holds."""
+    name = {"darwin": "libwpiHal.dylib", "win32": "wpiHal.dll"}.get(
+        sys.platform, "libwpiHal.so"
+    )
+    return ctypes.CDLL(str(Path(native.wpihal.__path__[0]) / "lib" / name))
+
+
+# HAL_JoystickTouchpad: its finger count, then two fingers, each down, x and y
+_TOUCHPAD = struct.Struct("=B3x" + "B3xff" * 2)
+
+
+def _count(available: int) -> int:
+    """The number of values available, as AdvantageKit counts them: the low bits set in a row."""
+    if available < 0:
+        return 64
+    count = 0
+    while available & 1:
+        count += 1
+        available >>= 1
+    return count

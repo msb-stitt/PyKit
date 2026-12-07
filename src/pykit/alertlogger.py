@@ -1,49 +1,44 @@
-from ntcore import NetworkTableInstance, StringArraySubscriber
+from wpilib.simulation import AlertSim
+from wpiutil import Alert
 
 from pykit.logtable import LogTable
+from pykit.logvalue import LogValue
+
+# Each level's list in the log, as AdvantageKit names them
+_LISTS = {
+    Alert.Level.HIGH: "errors",
+    Alert.Level.MEDIUM: "warnings",
+    Alert.Level.LOW: "infos",
+}
 
 
 class AlertLogger:
-    groups: list[str] = []
-    errorSubscribers: dict[str, StringArraySubscriber] = {}
-    warningSubscribers: dict[str, StringArraySubscriber] = {}
-    infoSubscribers: dict[str, StringArraySubscriber] = {}
+    """Logs WPILib's alerts, as AdvantageKit's AlertLogger does: each group seen so far, its active
+    alerts newest first and then by text, under Alerts for the default group and AlertGroups/ for
+    the rest."""
+
+    knownGroups: set[str] = set()
 
     @classmethod
     def periodic(cls, outputTable: LogTable) -> None:
-        """
-        Periodically checks for new alerts and logs them.
-        """
-        for group in cls.groups:
-            outputTable.put(f"{group}/.type", "Alerts")
-            if group not in cls.errorSubscribers:
-                cls.errorSubscribers[group] = (
-                    NetworkTableInstance.get_default()
-                    .get_string_array_topic(f"/SmartDashboard/{group}/errors")
-                    .subscribe([])
-                )
-            if group not in cls.warningSubscribers:
-                cls.warningSubscribers[group] = (
-                    NetworkTableInstance.get_default()
-                    .get_string_array_topic(f"/SmartDashboard/{group}/warnings")
-                    .subscribe([])
-                )
-            if group not in cls.infoSubscribers:
-                cls.infoSubscribers[group] = (
-                    NetworkTableInstance.get_default()
-                    .get_string_array_topic(f"/SmartDashboard/{group}/info")
-                    .subscribe([])
-                )
-            outputTable.put(f"{group}/errors", cls.errorSubscribers[group].get())
-            outputTable.put(f"{group}/warnings", cls.warningSubscribers[group].get())
-            outputTable.put(f"{group}/info", cls.infoSubscribers[group].get())
+        activeByGroup: dict[str, list[AlertSim.AlertInfo]] = {}
+        for info in AlertSim.get_all():
+            cls.knownGroups.add(info.group)
+            if info.active_start_time != 0:
+                activeByGroup.setdefault(info.group, []).append(info)
 
-    @classmethod
-    def registerGroup(cls, group: str) -> None:
-        """
-        Registers a new alert group to monitor.
-
-        :param group: The name of the alert group.
-        """
-        if group not in cls.groups:
-            cls.groups.append(group)
+        for group in cls.knownGroups:
+            alerts = sorted(
+                activeByGroup.get(group, []),
+                key=lambda a: (-a.active_start_time, a.text),
+            )
+            table = "Alerts" if group in ("", "Alerts") else f"AlertGroups/{group}"
+            outputTable.put(f"{table}/.type", "Alerts")
+            for level, name in _LISTS.items():
+                outputTable.putValue(
+                    f"{table}/{name}",
+                    LogValue.withType(
+                        LogValue.LoggableType.StringArray,
+                        [a.text for a in alerts if a.level == level],
+                    ),
+                )

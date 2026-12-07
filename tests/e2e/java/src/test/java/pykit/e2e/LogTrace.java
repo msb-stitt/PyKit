@@ -25,6 +25,16 @@ final class LogTrace {
   /** The entries of the log at path whose names start with one of prefixes. */
   static Map<String, Map<String, Object>> decode(String path, List<String> prefixes)
       throws IOException {
+    return decode(path, prefixes, List.of());
+  }
+
+  /**
+   * The entries of the log at path whose names start with one of prefixes, with no records for
+   * those whose names start with one of typesOnly, whose values the two libraries read from
+   * different sources.
+   */
+  static Map<String, Map<String, Object>> decode(
+      String path, List<String> prefixes, List<String> typesOnly) throws IOException {
     Map<Integer, Map<String, Object>> byId = new HashMap<>();
     Map<String, Map<String, Object>> trace = new TreeMap<>();
     Long base = null;
@@ -70,6 +80,12 @@ final class LogTrace {
         records.add(List.of(record.getTimestamp() - base, value));
       }
     }
+    trace.forEach(
+        (name, entry) -> {
+          if (typesOnly.stream().anyMatch(name::startsWith)) {
+            entry.put("records", List.of());
+          }
+        });
     return trace;
   }
 

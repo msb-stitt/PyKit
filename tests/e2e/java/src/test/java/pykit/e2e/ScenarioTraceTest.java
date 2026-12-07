@@ -51,7 +51,10 @@ class ScenarioTraceTest {
     Path log = folder.resolve(name + ".wpilog");
     runRobot(scenarioFile.toString(), log.toString());
     Map<String, Object> trace = new TreeMap<>();
-    trace.put("log", LogTrace.decode(log.toString(), strings(scenario.get("compare"))));
+    List<String> typesOnly =
+        scenario.has("typesOnly") ? strings(scenario.get("typesOnly")) : List.of();
+    trace.put(
+        "log", LogTrace.decode(log.toString(), strings(scenario.get("compare")), typesOnly));
 
     if (scenario.has("replay")) {
       Path replay = folder.resolve(name + "_replay.wpilog");
