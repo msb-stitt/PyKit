@@ -3,7 +3,7 @@ from typing import Optional
 from commands2 import Command, cmd
 from commands2.sysid import SysIdRoutine
 from commands2.button import CommandXboxController
-from pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
+from pykit.networktables.loggednetworkchooser import LoggedNetworkChooser
 from pathplannerlib.auto import AutoBuilder
 from wpilib import getDeployDirectory
 
@@ -32,34 +32,34 @@ class RobotContainer:
         auto_folder_path = os.path.join(getDeployDirectory(), "pathplanner", "autos")
         auto_list = os.listdir(auto_folder_path)
 
-        self.autoChooser: LoggedDashboardChooser[Command] = LoggedDashboardChooser(
+        self.autoChooser: LoggedNetworkChooser[Command] = LoggedNetworkChooser(
             "Auto Choices"
         )
         for auto in auto_list:
             auto = auto.removesuffix(".auto")
-            self.autoChooser.addOption(
+            self.autoChooser.add(
                 auto,
                 AutoBuilder.buildAuto(auto),
             )
-        self.autoChooser.setDefaultOption("Do Nothing", cmd.none())
+        self.autoChooser.addDefault("Do Nothing", cmd.none())
 
-        self.autoChooser.addOption(
+        self.autoChooser.add(
             "Drive Simple FF Charactarization",
             DriveCommands.feedForwardCharacterization(self.drive),
         )
-        self.autoChooser.addOption(
+        self.autoChooser.add(
             "Drive SysId (Quasistatic Forward)",
             self.drive.sysIdQuasistatic(SysIdRoutine.Direction.kForward),
         )
-        self.autoChooser.addOption(
+        self.autoChooser.add(
             "Drive SysId (Quasistatic Reverse)",
             self.drive.sysIdQuasistatic(SysIdRoutine.Direction.kReverse),
         )
-        self.autoChooser.addOption(
+        self.autoChooser.add(
             "Drive SysId (Dynamic Forward)",
             self.drive.sysIdDynamic(SysIdRoutine.Direction.kForward),
         )
-        self.autoChooser.addOption(
+        self.autoChooser.add(
             "Drive SysId (Dynamic Reverse)",
             self.drive.sysIdDynamic(SysIdRoutine.Direction.kReverse),
         )

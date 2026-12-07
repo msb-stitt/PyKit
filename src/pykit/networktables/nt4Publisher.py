@@ -13,18 +13,15 @@ from pykit.logvalue import LogValue
 
 class NT4Publisher(LogDataReciever):
     """
-    A data receiver that publishes log data to NetworkTables.
-
-    This class listens for log table updates and publishes the data
-    to a specified NetworkTable, allowing for real-time monitoring.
+    A data receiver that publishes log data to NetworkTables, as AdvantageKit's NT4Publisher does:
+    each value that changed since the last cycle, at the cycle's timestamp.
     """
 
     pykitTable: NetworkTable
-    lastTable: LogTable = LogTable(0)
-
+    lastTable: LogTable
     timestampPublisher: IntegerPublisher
-    publishers: dict[str, GenericPublisher] = {}
-    units: dict[str, str] = {}
+    publishers: dict[str, GenericPublisher]
+    units: dict[str, str]
 
     def __init__(self, actLikeAKit: bool = False):
         """
@@ -36,11 +33,14 @@ class NT4Publisher(LogDataReciever):
         self.pykitTable = NetworkTableInstance.get_default().get_table(
             "/AdvantageKit" if actLikeAKit else "/PyKit"
         )
+        self.lastTable = LogTable(0)
+        self.publishers = {}
+        self.units = {}
         options = PubSubOptions()
         options.send_all = True
         self.timestampPublisher = self.pykitTable.get_integer_topic(
             self.timestampKey[1:]
-        ).publish(options)
+        ).publish_ex("int", {"unit": "nanoseconds", "mutable": "false"}, options)
 
     def putTable(self, table: LogTable):
         """
@@ -65,8 +65,10 @@ class NT4Publisher(LogDataReciever):
             # Create publisher for new topics
             publisher = self.publishers.get(key)
             if publisher is None:
-                publisher = self.pykitTable.get_topic(key).generic_publish(
-                    newValue.getNT4Type()
+                options = PubSubOptions()
+                options.send_all = True
+                publisher = self.pykitTable.get_topic(key).generic_publish_ex(
+                    newValue.getNT4Type(), {"mutable": "false"}, options
                 )
                 self.publishers[key] = publisher
                 if unit is not None:
@@ -78,12 +80,9 @@ class NT4Publisher(LogDataReciever):
                 self.pykitTable.get_topic(key).set_property("unit", unit)
                 self.units[key] = unit
 
-            if unit is not None:
-                print(self.pykitTable.get_topic(key).get_properties())
             match newValue.log_type:
                 case LogValue.LoggableType.Raw:
                     publisher.set_raw(newValue.value, table.getTimestamp())
-
                 case LogValue.LoggableType.Boolean:
                     publisher.set_boolean(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.Integer:
@@ -104,3 +103,5 @@ class NT4Publisher(LogDataReciever):
                     publisher.set_double_array(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.StringArray:
                     publisher.set_string_array(newValue.value, table.getTimestamp())
+
+        self.lastTable = table

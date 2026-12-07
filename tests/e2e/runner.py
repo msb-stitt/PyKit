@@ -7,6 +7,7 @@ alarm; the HAL's simulation offers that alarm to C alone, so it is read here thr
 
 import ctypes
 import gc
+import math
 import sys
 import threading
 import time
@@ -24,8 +25,9 @@ from wpilib import POVDirection, RobotController
 from wpilib.simulation import DriverStationSim
 
 from robots.drive import DriveRobot
-from robots import inputs, values
+from robots import inputs, network, values
 from robots.inputs import InputsRobot
+from robots.network import NetworkRobot
 from robots.replay import ReplayRobot
 from robots.values import ValuesRobot
 
@@ -43,7 +45,10 @@ ROBOTS: dict[str, Callable[[str, str | None], LoggedRobot]] = {
     "replay": ReplayRobot,
     "values": ValuesRobot,
     "inputs": InputsRobot,
+    "network": NetworkRobot,
 }
+# The dashboard's publishers, kept while the scenario runs
+_dashboard: dict[str, ntcore.Publisher] = {}
 NO_ALARM = 2**63 - 1
 MAX_NOTIFIERS = 16
 
@@ -72,9 +77,19 @@ _getNotifierInfo.restype = ctypes.c_int32
 _getNotifierInfo.argtypes = [ctypes.POINTER(_NotifierInfo), ctypes.c_int32]
 
 
-def run(scenario: dict[str, Any], log: str) -> None:
-    """Runs scenario's robot through its steps, logging to log."""
+def run(scenario: dict[str, Any], log: str) -> dict[str, Any] | None:
+    """Runs scenario's robot through its steps, logging to log. Returns the NetworkTables topics
+    under the scenario's nt prefixes, if it names any, as ntTrace gives them."""
     ntcore.NetworkTableInstance.get_default().start_local()
+    poller = None
+    if "nt" in scenario:
+        poller = ntcore.NetworkTableListenerPoller(
+            ntcore.NetworkTableInstance.get_default()
+        )
+        poller.add_listener(
+            scenario["nt"],
+            ntcore.EventFlags.PUBLISH | ntcore.EventFlags.VALUE_ALL,
+        )
     wpilib.simulation.pause_timing()
     wpilib.simulation.restart_timing()
     wpilib.simulation.set_program_started(False)
@@ -82,6 +97,8 @@ def run(scenario: dict[str, Any], log: str) -> None:
     DriverStationSim.set_enabled(False)
     DriverStationSim.notify_new_data()
 
+    for step in scenario.get("before", []):
+        STEPS[step["op"]](step)
     for key, value in scenario.get("metadata", {}).items():
         Logger.recordMetadata(key, value)
     robot = ROBOTS[scenario["robot"]](log, None)
@@ -94,14 +111,53 @@ def run(scenario: dict[str, Any], log: str) -> None:
         ), "the robot did not start"
         time.sleep(0.001)
 
+    trace = None
     try:
         for step in scenario["steps"]:
             STEPS[step["op"]](step)
+        if poller is not None:
+            _awaitCycleEnd()
+            trace = ntTrace(poller, tuple(scenario.get("typesOnly", ())))
     finally:
         robot.end_competition()
         thread.join(10)
         _reset()
     assert not thread.is_alive(), "the robot did not end"
+    return trace
+
+
+def ntTrace(
+    poller: ntcore.NetworkTableListenerPoller, typesOnly: tuple[str, ...]
+) -> dict[str, Any]:
+    """Each topic the poller heard of, by name, with its type, its properties and each value it
+    took, in order; with no values for those whose names start with one of typesOnly.
+    java/src/test/java/pykit/e2e/ScenarioMain.java's ntTrace is the same."""
+    inst = ntcore.NetworkTableInstance.get_default()
+    topics: dict[str, dict[str, Any]] = {}
+    for event in poller.read_queue():
+        if isinstance(event.data, ntcore.TopicInfo):
+            topic = topics.setdefault(event.data.name, {"values": []})
+            topic["type"] = event.data.type_str
+        else:
+            name = event.data.topic.get_name()
+            topic = topics.setdefault(name, {"values": []})
+            topic["values"].append(_ntValue(event.data.value.value()))
+    for name, topic in topics.items():
+        topic["properties"] = inst.get_topic(name).get_properties()
+        if name.startswith(typesOnly):
+            topic["values"] = []
+    return dict(sorted(topics.items()))
+
+
+def _ntValue(value: Any) -> Any:
+    """A NetworkTables value as JSON holds it: a number not finite as its name, bytes as hex."""
+    if isinstance(value, bytes):
+        return value.hex()
+    if isinstance(value, list):
+        return [_ntValue(v) for v in value]
+    if isinstance(value, float) and not math.isfinite(value):
+        return {"nan": "NaN", "inf": "Infinity", "-inf": "-Infinity"}[str(value)]
+    return value
 
 
 def replay(scenario: dict[str, Any], log: str, replayOf: str) -> None:
@@ -135,6 +191,25 @@ def _output(step: dict[str, Any]) -> None:
     """Gives the values robot an output to record on its next cycle."""
     _awaitCycleEnd()
     values.PENDING.put(step)
+
+
+def _dashboard_step(step: dict[str, Any]) -> None:
+    """Publishes a value to a topic, as a dashboard would."""
+    inst = ntcore.NetworkTableInstance.get_default()
+    topic = step["topic"]
+    if topic not in _dashboard:
+        _dashboard[topic] = {
+            "double": inst.get_double_topic,
+            "boolean": inst.get_boolean_topic,
+            "string": inst.get_string_topic,
+        }[step["type"]](topic).publish()
+    _dashboard[topic].set(step["value"])
+
+
+def _netset(step: dict[str, Any]) -> None:
+    """Gives the network robot a value to set on one of its own inputs on its next cycle."""
+    _awaitCycleEnd()
+    network.PENDING.put(step)
 
 
 def _input(step: dict[str, Any]) -> None:
@@ -234,11 +309,13 @@ def _reset() -> None:
     LoggedSystemStats.lastNTRemoteIds = set()
     AutoLogOutputManager.root_cache = []
     LoggedPowerDistribution.instance = None
+    _dashboard.clear()
     gc.collect()
     wpilib.DriverStationBackend.reset_cached_hid_data()
     nt = ntcore.NetworkTableInstance.get_default()
+    # Stopped, not reset: after ntcore's _reset, a robot's construction left a NetworkTables
+    # listener made before it hearing nothing, which a fresh process does not
     nt.stop_local()
-    nt._reset()
     wpilib.simulation._simulation._reset_wpilib_simulation_data()
     hal.simulation.cancel_all_sim_periodic_callbacks()
     hal.simulation.reset_global_handles()
@@ -255,4 +332,6 @@ STEPS: dict[str, Callable[[dict[str, Any]], None]] = {
     "match": _match,
     "touchpad": _touchpad,
     "pd": _powerDistribution,
+    "dashboard": _dashboard_step,
+    "netset": _netset,
 }

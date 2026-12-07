@@ -36,8 +36,8 @@ def fixture_logDir() -> Iterator[Path]:
 def test_scenario_matches_advantagekit(name: str, logDir: Path):
     scenario = json.loads((E2E / "scenarios" / f"{name}.json").read_text())
     log = logDir / f"{name}.wpilog"
-    runner.run(scenario, str(log))
-    ours = {
+    nt = runner.run(scenario, str(log))
+    ours: dict[str, Any] = {
         "log": logtrace.decode(
             str(log), scenario["compare"], tuple(scenario.get("typesOnly", ()))
         )
@@ -51,8 +51,13 @@ def test_scenario_matches_advantagekit(name: str, logDir: Path):
         part: comparable(json.loads(json.dumps(entries)))
         for part, entries in ours.items()
     }
+    if nt is not None:
+        ours["nt"] = nt
     theirs = json.loads((E2E / "traces" / f"{name}.json").read_text())
-    theirs = {part: comparable(entries) for part, entries in theirs.items()}
+    theirs = {
+        part: entries if part == "nt" else comparable(entries)
+        for part, entries in theirs.items()
+    }
     difference = first_difference(theirs, ours, scenario.get("tolerance", TOLERANCE))
     assert difference is None, difference
     if "replay" in scenario:

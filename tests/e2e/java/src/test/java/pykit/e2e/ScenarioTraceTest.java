@@ -59,6 +59,9 @@ class ScenarioTraceTest {
         scenario.has("typesOnly") ? strings(scenario.get("typesOnly")) : List.of();
     trace.put(
         "log", LogTrace.decode(log.toString(), strings(scenario.get("compare")), typesOnly));
+    if (scenario.has("nt")) {
+      trace.put("nt", JSON.readTree(new File(log + ".nt.json")));
+    }
 
     if (scenario.has("replay")) {
       Path replay = folder.resolve(name + "_replay.wpilog");

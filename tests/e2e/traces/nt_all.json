@@ -1,0 +1,296 @@
+{
+  "log" : {
+    "/NetworkInputs/Auto" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "Left" ], [ 120000000, "Right" ], [ 220000000, "Left" ], [ 320000000, "Back" ], [ 420000000, "Left" ], [ 540000000, "" ] ],
+      "type" : "string"
+    },
+    "/NetworkInputs/Tuning/Enabled" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, true ], [ 120000000, false ] ],
+      "type" : "boolean"
+    },
+    "/NetworkInputs/Tuning/Late" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 4.0 ], [ 220000000, 5.0 ] ],
+      "type" : "double"
+    },
+    "/NetworkInputs/Tuning/Mode" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "slow" ], [ 340000000, "auto" ] ],
+      "type" : "string"
+    },
+    "/NetworkInputs/Tuning/Plain" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 0.75 ] ],
+      "type" : "double"
+    },
+    "/NetworkInputs/Tuning/Speed" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 1.5 ], [ 120000000, 2.5 ], [ 240000000, 3.25 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Net/Changes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 1 ], [ 120000000, 2 ], [ 220000000, 3 ], [ 320000000, 4 ], [ 420000000, 5 ], [ 540000000, 6 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/Net/Choice" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 1 ], [ 120000000, 2 ], [ 220000000, 1 ], [ 320000000, 4 ], [ 420000000, 1 ], [ 520000000, -1 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/Net/Enabled" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, true ], [ 120000000, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/Net/Late" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 4.0 ], [ 220000000, 5.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Net/Mode" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "slow" ], [ 340000000, "auto" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/Net/Plain" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 0.75 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Net/Speed" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"meters per second\"}",
+      "records" : [ [ 0, 1.5 ], [ 120000000, 2.5 ], [ 240000000, 3.25 ] ],
+      "type" : "double"
+    }
+  },
+  "nt" : {
+    "/AdvantageKit/NetworkInputs/Auto" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "string",
+      "values" : [ "Left", "Right", "Left", "Back", "Left", "" ]
+    },
+    "/AdvantageKit/NetworkInputs/Tuning/Enabled" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "boolean",
+      "values" : [ true, false ]
+    },
+    "/AdvantageKit/NetworkInputs/Tuning/Late" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "double",
+      "values" : [ 4.0, 5.0 ]
+    },
+    "/AdvantageKit/NetworkInputs/Tuning/Mode" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "string",
+      "values" : [ "slow", "auto" ]
+    },
+    "/AdvantageKit/NetworkInputs/Tuning/Plain" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "double",
+      "values" : [ 0.0, 0.75 ]
+    },
+    "/AdvantageKit/NetworkInputs/Tuning/Speed" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "double",
+      "values" : [ 1.5, 2.5, 3.25 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Changes" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 1, 2, 3, 4, 5, 6 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Choice" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 1, 2, 1, 4, 1, -1 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Enabled" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "boolean",
+      "values" : [ true, false ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Late" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "double",
+      "values" : [ 4.0, 5.0 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Mode" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "string",
+      "values" : [ "slow", "auto" ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Plain" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "double",
+      "values" : [ 0.0, 0.75 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Speed" : {
+      "properties" : {
+        "mutable" : "false",
+        "unit" : "meters per second"
+      },
+      "type" : "double",
+      "values" : [ 1.5, 2.5, 3.25 ]
+    },
+    "/AdvantageKit/Timestamp" : {
+      "properties" : {
+        "mutable" : "false",
+        "unit" : "nanoseconds"
+      },
+      "type" : "int",
+      "values" : [ ]
+    },
+    "/Auto/.type" : {
+      "properties" : {
+        "mutable" : true
+      },
+      "type" : "string",
+      "values" : [ "Selectable" ]
+    },
+    "/Auto/default" : {
+      "properties" : {
+        "mutable" : false
+      },
+      "type" : "string",
+      "values" : [ "", "Left", "Back", "" ]
+    },
+    "/Auto/options" : {
+      "properties" : {
+        "mutable" : false
+      },
+      "type" : "string[]",
+      "values" : [ [ ], [ "Left" ], [ "Left", "Right" ], [ "Left", "Right", "Middle" ], [ "Left", "Right", "Middle", "Back" ], [ "Left", "Right", "Back" ], [ ] ]
+    },
+    "/Auto/selected/tune" : {
+      "properties" : { },
+      "type" : "string",
+      "values" : [ "Right", "Middle", "Back", "Nowhere" ]
+    },
+    "/Auto/selected/value" : {
+      "properties" : {
+        "mutable" : true
+      },
+      "type" : "string",
+      "values" : [ "", "Left", "Right", "Left", "Back", "Left", "" ]
+    },
+    "/Tuning/Enabled" : {
+      "properties" : { },
+      "type" : "boolean",
+      "values" : [ true, false ]
+    },
+    "/Tuning/Late" : {
+      "properties" : { },
+      "type" : "double",
+      "values" : [ 4.0, 5.0 ]
+    },
+    "/Tuning/Mode" : {
+      "properties" : { },
+      "type" : "string",
+      "values" : [ "fast" ]
+    },
+    "/Tuning/Plain" : {
+      "properties" : { },
+      "type" : "double",
+      "values" : [ 0.75 ]
+    },
+    "/Tuning/Speed" : {
+      "properties" : { },
+      "type" : "double",
+      "values" : [ 1.5, 2.5, 3.25 ]
+    }
+  },
+  "replay" : {
+    "/NetworkInputs/Auto" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "Left" ], [ 120000000, "Right" ], [ 220000000, "Left" ], [ 320000000, "Back" ], [ 420000000, "Left" ], [ 540000000, "" ] ],
+      "type" : "string"
+    },
+    "/NetworkInputs/Tuning/Enabled" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, true ], [ 120000000, false ] ],
+      "type" : "boolean"
+    },
+    "/NetworkInputs/Tuning/Late" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 4.0 ], [ 220000000, 5.0 ] ],
+      "type" : "double"
+    },
+    "/NetworkInputs/Tuning/Mode" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "slow" ], [ 340000000, "auto" ] ],
+      "type" : "string"
+    },
+    "/NetworkInputs/Tuning/Plain" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 0.75 ] ],
+      "type" : "double"
+    },
+    "/NetworkInputs/Tuning/Speed" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 1.5 ], [ 120000000, 2.5 ], [ 240000000, 3.25 ] ],
+      "type" : "double"
+    },
+    "/ReplayOutputs/Net/Changes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 1 ], [ 120000000, 2 ], [ 220000000, 3 ], [ 320000000, 4 ], [ 420000000, 5 ], [ 540000000, 6 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/Net/Choice" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 1 ], [ 120000000, 2 ], [ 220000000, 1 ], [ 320000000, 4 ], [ 420000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/Net/Enabled" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, true ], [ 120000000, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/Net/Late" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 4.0 ], [ 220000000, 5.0 ] ],
+      "type" : "double"
+    },
+    "/ReplayOutputs/Net/Mode" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "slow" ], [ 340000000, "auto" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/Net/Plain" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 0.75 ] ],
+      "type" : "double"
+    },
+    "/ReplayOutputs/Net/Speed" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"meters per second\"}",
+      "records" : [ [ 0, 1.5 ], [ 120000000, 2.5 ], [ 240000000, 3.25 ] ],
+      "type" : "double"
+    }
+  }
+}

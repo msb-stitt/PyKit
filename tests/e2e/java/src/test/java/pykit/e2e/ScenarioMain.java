@@ -11,10 +11,24 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.driverstation.POVDirection;
 import org.wpilib.driverstation.MatchType;
+import org.wpilib.networktables.BooleanPublisher;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTableEvent;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.NetworkTableListenerPoller;
+import org.wpilib.networktables.Publisher;
+import org.wpilib.networktables.StringPublisher;
 import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.simulation.DriverStationDataJNI;
@@ -25,6 +39,7 @@ import org.wpilib.simulation.SimHooks;
 import org.wpilib.system.RobotController;
 import pykit.e2e.robots.DriveRobot;
 import pykit.e2e.robots.InputsRobot;
+import pykit.e2e.robots.NetworkRobot;
 import pykit.e2e.robots.ReplayRobot;
 import pykit.e2e.robots.ValuesRobot;
 
@@ -55,6 +70,20 @@ public final class ScenarioMain {
     DriverStationSim.setEnabled(false);
     DriverStationSim.notifyNewData();
 
+    NetworkTableListenerPoller poller = null;
+    if (scenario.has("nt") && replayOf == null) {
+      poller = new NetworkTableListenerPoller(NetworkTableInstance.getDefault());
+      List<String> prefixes = new ArrayList<>();
+      scenario.get("nt").forEach(p -> prefixes.add(p.asText()));
+      poller.addListener(
+          prefixes.toArray(new String[0]),
+          EnumSet.of(NetworkTableEvent.Kind.PUBLISH, NetworkTableEvent.Kind.VALUE_ALL));
+    }
+    if (scenario.has("before") && replayOf == null) {
+      for (JsonNode step : scenario.get("before")) {
+        dashboard(step);
+      }
+    }
     if (scenario.has("metadata")) {
       scenario.get("metadata").properties().forEach(m -> Logger.recordMetadata(m.getKey(), m.getValue().asText()));
     }
@@ -64,6 +93,7 @@ public final class ScenarioMain {
           case "drive" -> new DriveRobot(log, replayOf);
           case "values" -> new ValuesRobot(log, replayOf);
           case "inputs" -> new InputsRobot(log, replayOf);
+          case "network" -> new NetworkRobot(log, replayOf);
           default -> throw new IllegalArgumentException(scenario.get("robot").asText());
         };
     Thread thread = new Thread(robot::startCompetition, "robot");
@@ -95,10 +125,23 @@ public final class ScenarioMain {
         case "match" -> match(step);
         case "touchpad" -> touchpad(step);
         case "pd" -> powerDistribution(step);
+        case "dashboard" -> dashboard(step);
+        case "netset" -> {
+          awaitCycleEnd();
+          NetworkRobot.PENDING.add(step);
+        }
         default -> throw new IllegalArgumentException(step.get("op").asText());
       }
     }
 
+    if (poller != null) {
+      awaitCycleEnd();
+      List<String> typesOnly = new ArrayList<>();
+      if (scenario.has("typesOnly")) {
+        scenario.get("typesOnly").forEach(p -> typesOnly.add(p.asText()));
+      }
+      new ObjectMapper().writeValue(new File(log + ".nt.json"), ntTrace(poller, typesOnly));
+    }
     robot.endCompetition();
     SimHooks.stepTimingAsync(1.0);
     thread.join(10_000);
@@ -106,6 +149,98 @@ public final class ScenarioMain {
       throw new IllegalStateException("the robot did not end");
     }
     System.exit(0);
+  }
+
+  /** The dashboard's publishers, kept while the scenario runs. */
+  private static final Map<String, Publisher> DASHBOARD = new HashMap<>();
+
+  /** Publishes a value to a topic, as a dashboard would. */
+  private static void dashboard(JsonNode step) {
+    NetworkTableInstance inst = NetworkTableInstance.getDefault();
+    String topic = step.get("topic").asText();
+    JsonNode value = step.get("value");
+    switch (step.get("type").asText()) {
+      case "double" ->
+          ((DoublePublisher)
+                  DASHBOARD.computeIfAbsent(topic, t -> inst.getDoubleTopic(t).publish()))
+              .set(value.asDouble());
+      case "boolean" ->
+          ((BooleanPublisher)
+                  DASHBOARD.computeIfAbsent(topic, t -> inst.getBooleanTopic(t).publish()))
+              .set(value.asBoolean());
+      default ->
+          ((StringPublisher)
+                  DASHBOARD.computeIfAbsent(topic, t -> inst.getStringTopic(t).publish()))
+              .set(value.asText());
+    }
+  }
+
+  /**
+   * Each topic the poller heard of, by name, with its type, its properties and each value it took,
+   * in order; with no values for those whose names start with one of typesOnly. tests/e2e/runner.py's
+   * ntTrace is the same.
+   */
+  private static Map<String, Map<String, Object>> ntTrace(
+      NetworkTableListenerPoller poller, List<String> typesOnly) throws Exception {
+    Map<String, Map<String, Object>> topics = new TreeMap<>();
+    for (NetworkTableEvent event : poller.readQueue()) {
+      if (event.topicInfo != null) {
+        Map<String, Object> topic = topics.computeIfAbsent(event.topicInfo.name, ScenarioMain::topic);
+        topic.put("type", event.topicInfo.typeStr);
+      } else {
+        String name = event.valueData.getTopic().getName();
+        @SuppressWarnings("unchecked")
+        List<Object> values =
+            (List<Object>) topics.computeIfAbsent(name, ScenarioMain::topic).get("values");
+        values.add(ntValue(event.valueData.value.getValue()));
+      }
+    }
+    ObjectMapper json = new ObjectMapper();
+    for (Map.Entry<String, Map<String, Object>> topic : topics.entrySet()) {
+      topic
+          .getValue()
+          .put(
+              "properties",
+              json.readTree(NetworkTableInstance.getDefault().getTopic(topic.getKey()).getProperties()));
+      if (typesOnly.stream().anyMatch(topic.getKey()::startsWith)) {
+        topic.getValue().put("values", List.of());
+      }
+    }
+    return topics;
+  }
+
+  private static Map<String, Object> topic(String name) {
+    Map<String, Object> topic = new TreeMap<>();
+    topic.put("values", new ArrayList<>());
+    return topic;
+  }
+
+  /** A NetworkTables value as JSON holds it: a number not finite as its name, bytes as hex. */
+  private static Object ntValue(Object value) {
+    if (value instanceof byte[] bytes) {
+      return HexFormat.of().formatHex(bytes);
+    }
+    if (value instanceof Double d && !Double.isFinite(d)) {
+      return d.toString();
+    }
+    if (value instanceof double[] array) {
+      List<Object> list = new ArrayList<>();
+      for (double v : array) {
+        list.add(ntValue(v));
+      }
+      return list;
+    }
+    if (value instanceof float[] array) {
+      List<Object> list = new ArrayList<>();
+      for (float v : array) {
+        list.add(ntValue((double) v));
+      }
+      return list;
+    }
+    if (value instanceof Float f) {
+      return ntValue((double) f);
+    }
+    return value;
   }
 
   /** Sets the match's data, as a field management system would. */

@@ -9,18 +9,18 @@ pykit.networktables package
 Submodules
 ----------
 
-pykit.networktables.loggeddashboardchooser module
--------------------------------------------------
-
-.. automodule:: pykit.networktables.loggeddashboardchooser
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
 pykit.networktables.loggednetworkboolean module
 -----------------------------------------------
 
 .. automodule:: pykit.networktables.loggednetworkboolean
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+pykit.networktables.loggednetworkchooser module
+-----------------------------------------------
+
+.. automodule:: pykit.networktables.loggednetworkchooser
    :members:
    :show-inheritance:
    :undoc-members:

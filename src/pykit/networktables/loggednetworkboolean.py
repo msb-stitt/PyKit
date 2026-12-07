@@ -10,16 +10,15 @@ class LoggedNetworkBoolean(LoggedNetworkValue[bool, BooleanEntry]):
     on NetworkTables while ensuring they are properly logged and replayed.
     """
 
-    def __init__(self, key, defaultValue: bool = False) -> None:
+    def __init__(self, key, defaultValue: bool | None = None) -> None:
         """
         Initializes a LoggedNetworkBoolean.
 
         :param key: The NetworkTables key.
-        :param defaultValue: The default value to use if the key is not present.
+        :param defaultValue: The default value to use if the key is not present, or None for
+            False, leaving the entry unset.
         """
         self._entry = (
-            NetworkTableInstance.get_default()
-            .get_boolean_topic(key)
-            .get_entry(defaultValue)
+            NetworkTableInstance.get_default().get_boolean_topic(key).get_entry(False)
         )
-        super().__init__(key, defaultValue)
+        super().__init__(key, False, defaultValue)

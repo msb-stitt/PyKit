@@ -34,20 +34,23 @@ class LoggedNetworkValue(LoggedNetworkInput, Generic[T, V]):
     _defaultValue: T
     _entry: V
 
-    def __init__(self, key: str, defaultValue: T) -> None:
+    def __init__(self, key: str, typeDefault: T, defaultValue: T | None) -> None:
         """
-        Initializes a LoggedNetworkValue.
+        Initializes a LoggedNetworkValue, as AdvantageKit's constructors do: with no default, the
+        type's own, and the entry left unset.
 
         :param key: The NetworkTables key.
-        :param defaultValue: The default value.
+        :param typeDefault: The type's default value: 0.0, False or "".
+        :param defaultValue: The default value, or None for the type's.
         """
         self._key = key
-        self._value = defaultValue
-        self._defaultValue = defaultValue
+        self._defaultValue = typeDefault
+        self._value = typeDefault
         Logger.registerDashboardInput(self)
 
-        self._entry.set(defaultValue)
-        self.setDefault(defaultValue)
+        if defaultValue is not None:
+            self.setDefault(defaultValue)
+            self._value = defaultValue
 
     def __call__(self) -> T:
         """
@@ -65,11 +68,11 @@ class LoggedNetworkValue(LoggedNetworkInput, Generic[T, V]):
     @value.setter
     def value(self, value: T) -> None:
         """
-        Sets the value of the network entry.
+        Sets the value of the network entry, which the value takes on the next cycle.
 
         :param value: The new value.
         """
-        self._value = value
+        self._entry.set(value)
 
     def setDefault(self, defaultValue: T) -> None:
         """
@@ -78,6 +81,7 @@ class LoggedNetworkValue(LoggedNetworkInput, Generic[T, V]):
         :param defaultValue: The new default value.
         """
         self._defaultValue = defaultValue
+        self._entry.set(self._entry.get(defaultValue))
 
     def toLog(self, table: LogTable, prefix: str):
         """
