@@ -9,8 +9,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -60,10 +64,13 @@ class ScenarioTraceTest {
       Path replay = folder.resolve(name + "_replay.wpilog");
       runRobot(scenarioFile.toString(), replay.toString(), log.toString());
       trace.put("replay", LogTrace.decode(replay.toString(), strings(scenario.get("replay"))));
-      assertReplayed(log.toString(), replay.toString(), strings(scenario.get("replay")));
+      assertReplayed(log.toString(), replay.toString(), strings(scenario.get("replay")), 0.0);
     }
 
     File traceFile = E2E.resolve("traces").resolve(name + ".json").toFile();
+    if (scenario.has("replay")) {
+      crossReplay(scenarioFile, scenario, log, folder, traceFile);
+    }
     if (System.getenv("PARITY_WRITE") != null) {
       JSON.writeValue(traceFile, trace);
     } else {
@@ -72,6 +79,52 @@ class ScenarioTraceTest {
           firstDifference(JSON.readTree(traceFile), JSON.valueToTree(trace), tolerance, "");
       assertNull(difference, name);
     }
+  }
+
+  /**
+   * With PARITY_WRITE set, keeps the log in ../traces as name.akit.wpilog, for PyKit to replay;
+   * otherwise replays PyKit's committed log, name.pykit.wpilog, and holds what it replays to the
+   * trace's replay, as its own log's replay is held.
+   */
+  private static void crossReplay(
+      Path scenarioFile, JsonNode scenario, Path log, Path folder, File traceFile)
+      throws Exception {
+    String name = scenarioFile.getFileName().toString().replace(".json", "");
+    Path traces = E2E.resolve("traces");
+    if (System.getenv("PARITY_WRITE") != null) {
+      Files.copy(log, traces.resolve(name + ".akit.wpilog"), StandardCopyOption.REPLACE_EXISTING);
+      return;
+    }
+    Path pykitLog = folder.resolve(name + ".pykit.wpilog");
+    Files.write(pykitLog, withHeader(Files.readAllBytes(traces.resolve(name + ".pykit.wpilog"))));
+    Path replay = folder.resolve(name + "_pykit_replay.wpilog");
+    List<String> prefixes = strings(scenario.get("replay"));
+    runRobot(scenarioFile.toString(), replay.toString(), pykitLog.toString());
+    double tolerance = scenario.has("tolerance") ? scenario.get("tolerance").asDouble() : TOLERANCE;
+    String difference =
+        firstDifference(
+            JSON.readTree(traceFile).get("replay"),
+            JSON.valueToTree(LogTrace.decode(replay.toString(), prefixes)),
+            tolerance,
+            "PyKit's log replayed");
+    assertNull(difference, name);
+    assertReplayed(pykitLog.toString(), replay.toString(), prefixes, tolerance);
+  }
+
+  /**
+   * A WPILOG with AdvantageKit's extra header in place of its own, since AdvantageKit's reader
+   * refuses a log under any other, and PyKit names itself there. The header is "WPILOG", a 2-byte
+   * version, then the extra header's length, 4 bytes little-endian, and its bytes.
+   */
+  private static byte[] withHeader(byte[] log) {
+    ByteBuffer in = ByteBuffer.wrap(log).order(ByteOrder.LITTLE_ENDIAN);
+    int extraLength = in.getInt(8);
+    byte[] extra = "AdvantageKit".getBytes(StandardCharsets.UTF_8);
+    ByteBuffer out =
+        ByteBuffer.allocate(log.length - extraLength + extra.length).order(ByteOrder.LITTLE_ENDIAN);
+    out.put(log, 0, 8).putInt(extra.length).put(extra);
+    out.put(log, 12 + extraLength, log.length - 12 - extraLength);
+    return out.array();
   }
 
   /** Runs ScenarioMain with args in a JVM of its own, and fails unless it ends well. */
@@ -94,10 +147,11 @@ class ScenarioTraceTest {
   /**
    * Fails unless each output the robot recorded under the replay's prefixes is recorded alike,
    * record for record, by its replay, but for the log's last cycle, which AdvantageKit's replay
-   * ends before; and changes, so that an output replayed as a constant fails.
+   * ends before; and changes, so that an output replayed as a constant fails. Numbers agree within
+   * tolerance: exactly when a library replays its own log.
    */
-  private static void assertReplayed(String log, String replay, List<String> prefixes)
-      throws Exception {
+  private static void assertReplayed(
+      String log, String replay, List<String> prefixes, double tolerance) throws Exception {
     List<String> outputs =
         prefixes.stream()
             .filter(p -> p.startsWith("/ReplayOutputs/"))
@@ -112,7 +166,13 @@ class ScenarioTraceTest {
       assertTrue(records.stream().map(r -> ((List<?>) r).get(1)).distinct().count() > 1, key);
       List<?> replays = (List<?>) replayed.get("/ReplayOutputs/" + key).get("records");
       assertTrue(replays.size() >= records.size() - 1, key);
-      assertEquals(records.subList(0, replays.size()), replays, key);
+      assertNull(
+          firstDifference(
+              JSON.valueToTree(records.subList(0, replays.size())),
+              JSON.valueToTree(replays),
+              tolerance,
+              key),
+          key);
     }
   }
 

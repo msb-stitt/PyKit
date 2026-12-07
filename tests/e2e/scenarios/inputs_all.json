@@ -27,6 +27,9 @@
  ],
  "replay": [
   "/Inputs/",
+  "/DriverStation/",
+  "/PowerDistribution/",
+  "/SystemStats/BatteryVoltage",
   "/ReplayOutputs/Echo/",
   "/ReplayOutputs/Auto/"
  ],

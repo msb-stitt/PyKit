@@ -47,7 +47,7 @@ class WPILOGReader(LogReplaySource):
         self.reader = DataLogReader(self.filename)
         self.isValid = (
             self.reader.is_valid()
-            and self.reader.get_extra_header() == wpilogconstants.extraHeader
+            and self.reader.get_extra_header() in wpilogconstants.replayableHeaders
         )
         self.records = iter(())
 
@@ -58,6 +58,7 @@ class WPILOGReader(LogReplaySource):
             self.entryTypes: dict[int, LogValue.LoggableType] = {}
             self.timestamp = None
             self.entryCustomTypes: dict[int, str] = {}
+            self.entryUnits: dict[int, str] = {}
 
         else:
             print(
@@ -94,6 +95,21 @@ class WPILOGReader(LogReplaySource):
                     )
                     if typeStr.startswith("struct:") or typeStr == "structschema":
                         self.entryCustomTypes[startData.entry] = typeStr
+                    unit = _parseUnit(startData.metadata)
+                    if unit is not None:
+                        self.entryUnits[startData.entry] = unit
+                    if startData.name == self.timestampKey and unit != "nanoseconds":
+                        raise RuntimeError(
+                            "[PyKit] The replay log uses an incompatible timestamp unit. Logs "
+                            "must be recorded and replayed on the same version of PyKit."
+                        )
+                elif record.is_set_metadata():
+                    metadata = record.get_set_metadata_data()
+                    unit = _parseUnit(metadata.metadata)
+                    if unit is not None:
+                        self.entryUnits[metadata.entry] = unit
+                    else:
+                        self.entryUnits.pop(metadata.entry, None)
             else:
                 entry = self.entryIds.get(record.get_entry())
                 if entry is not None:
@@ -142,14 +158,20 @@ class WPILOGReader(LogReplaySource):
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.get_float(), customType
+                                        entryType,
+                                        record.get_float(),
+                                        customType,
+                                        self.entryUnits.get(record.get_entry()),
                                     ),
                                 )
                             case LogValue.LoggableType.Double:
                                 table.putValue(
                                     entry,
                                     LogValue.withType(
-                                        entryType, record.get_double(), customType
+                                        entryType,
+                                        record.get_double(),
+                                        customType,
+                                        self.entryUnits.get(record.get_entry()),
                                     ),
                                 )
                             case LogValue.LoggableType.String:
@@ -200,3 +222,14 @@ class WPILOGReader(LogReplaySource):
                                 )
 
         return keepLogging
+
+
+def _parseUnit(metadata: str) -> str | None:
+    """An entry's unit, as AdvantageKit's reader finds it: the text after "unit":" up to the next
+    quote, or None."""
+    start = metadata.find('"unit":"')
+    if start == -1:
+        return None
+    start += len('"unit":"')
+    end = metadata.find('"', start)
+    return metadata[start:end] if end != -1 else None

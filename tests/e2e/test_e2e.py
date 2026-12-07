@@ -5,8 +5,11 @@ robot replay its own log, and that log is compared too."""
 
 import json
 import math
+import os
+import shutil
+import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import pytest
 from wpilog import DataLogReader
@@ -19,10 +22,20 @@ TOLERANCE = 1e-9
 SCENARIOS = sorted(p.stem for p in (E2E / "scenarios").glob("*.json"))
 
 
+@pytest.fixture(name="logDir")
+def fixture_logDir() -> Iterator[Path]:
+    """A folder for a scenario's logs, named without the user's name, which pytest's own puts in
+    the path: PyKit logs its console, where the writer prints the path, and its logs are
+    committed."""
+    folder = Path(tempfile.mkdtemp(prefix="pykit-e2e-"))
+    yield folder
+    shutil.rmtree(folder)
+
+
 @pytest.mark.parametrize("name", SCENARIOS)
-def test_scenario_matches_advantagekit(name: str, tmp_path: Path):
+def test_scenario_matches_advantagekit(name: str, logDir: Path):
     scenario = json.loads((E2E / "scenarios" / f"{name}.json").read_text())
-    log = tmp_path / f"{name}.wpilog"
+    log = logDir / f"{name}.wpilog"
     runner.run(scenario, str(log))
     ours = {
         "log": logtrace.decode(
@@ -30,7 +43,7 @@ def test_scenario_matches_advantagekit(name: str, tmp_path: Path):
         )
     }
     if "replay" in scenario:
-        replay = tmp_path / f"{name}_replay.wpilog"
+        replay = logDir / f"{name}_replay.wpilog"
         runner.replay(scenario, str(replay), str(log))
         ours["replay"] = logtrace.decode(str(replay), scenario["replay"])
         assert_replayed(str(log), str(replay), scenario["replay"])
@@ -42,6 +55,44 @@ def test_scenario_matches_advantagekit(name: str, tmp_path: Path):
     theirs = {part: comparable(entries) for part, entries in theirs.items()}
     difference = first_difference(theirs, ours, scenario.get("tolerance", TOLERANCE))
     assert difference is None, difference
+    if "replay" in scenario:
+        cross_replay(name, scenario, str(log), ours["log"], theirs["replay"], logDir)
+
+
+def cross_replay(
+    name: str,
+    scenario: dict[str, Any],
+    log: str,
+    ours: dict[str, Any],
+    theirs: dict[str, Any],
+    tmp_path: Path,
+) -> None:
+    """With PARITY_WRITE set, keeps the log in traces/ as name.pykit.wpilog, for AdvantageKit to
+    replay; otherwise holds that committed log to this run's, so that it is not stale. Then
+    replays AdvantageKit's committed log, name.akit.wpilog, and holds what it replays to the
+    trace's replay, as its own log's replay is held."""
+    pykitLog = E2E / "traces" / f"{name}.pykit.wpilog"
+    tolerance = scenario.get("tolerance", TOLERANCE)
+    if os.environ.get("PARITY_WRITE"):
+        shutil.copyfile(log, pykitLog)
+    held = logtrace.decode(
+        str(pykitLog), scenario["compare"], tuple(scenario.get("typesOnly", ()))
+    )
+    held = comparable(json.loads(json.dumps(held)))
+    difference = first_difference(held, ours, tolerance, "committed PyKit log")
+    assert difference is None, f"{difference}; write it again with PARITY_WRITE set"
+
+    akitLog = str(E2E / "traces" / f"{name}.akit.wpilog")
+    replay = tmp_path / f"{name}_akit_replay.wpilog"
+    runner.replay(scenario, str(replay), akitLog)
+    replayed = comparable(
+        json.loads(json.dumps(logtrace.decode(str(replay), scenario["replay"])))
+    )
+    difference = first_difference(
+        theirs, replayed, tolerance, "AdvantageKit's log replayed"
+    )
+    assert difference is None, difference
+    assert_replayed(akitLog, str(replay), scenario["replay"], tolerance)
 
 
 def test_record_times_are_the_logged_timestamps(tmp_path: Path):
@@ -69,10 +120,13 @@ def timestampEntry(log: str) -> int:
     raise AssertionError("the log has no /Timestamp")
 
 
-def assert_replayed(log: str, replay: str, prefixes: list[str]) -> None:
+def assert_replayed(
+    log: str, replay: str, prefixes: list[str], tolerance: float = 0.0
+) -> None:
     """Fails unless each output the robot recorded under the replay's prefixes is recorded alike,
     record for record, by its replay, but for the log's last cycle, which AdvantageKit's replay
-    ends before; and changes, so that an output replayed as a constant fails."""
+    ends before; and changes, so that an output replayed as a constant fails. Numbers agree within
+    tolerance: exactly when a library replays its own log."""
     outputs = [
         "/RealOutputs/" + p.removeprefix("/ReplayOutputs/")
         for p in prefixes
@@ -86,7 +140,10 @@ def assert_replayed(log: str, replay: str, prefixes: list[str]) -> None:
         assert len({json.dumps(value) for _, value in entry["records"]}) > 1, key
         replays = replayed["/ReplayOutputs/" + key]["records"]
         assert len(replays) >= len(entry["records"]) - 1, key
-        assert replays == entry["records"][: len(replays)], key
+        difference = first_difference(
+            entry["records"][: len(replays)], replays, tolerance, key
+        )
+        assert difference is None, difference
 
 
 def comparable(entries: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
