@@ -162,7 +162,9 @@ def replay(scenario: dict[str, Any], log: str, replayOf: str) -> None:
     robot = ROBOTS[scenario["robot"]](log, replayOf)
     thread = threading.Thread(target=_compete, args=(robot,), daemon=True)
     thread.start()
-    thread.join(10)
+    # A bound for a replay that never ends, past one under mutmut on GitHub's runners, which took
+    # more than 10 s
+    thread.join(60)
     ended = not thread.is_alive()
     if not ended:
         robot.end_competition()
