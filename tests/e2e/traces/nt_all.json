@@ -2,7 +2,7 @@
   "log" : {
     "/NetworkInputs/Auto" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, "Left" ], [ 120000000, "Right" ], [ 220000000, "Left" ], [ 320000000, "Back" ], [ 420000000, "Left" ], [ 540000000, "" ] ],
+      "records" : [ [ 0, "Left" ], [ 320000000, "Back" ], [ 420000000, "Left" ], [ 640000000, "" ] ],
       "type" : "string"
     },
     "/NetworkInputs/Tuning/Enabled" : {
@@ -32,18 +32,28 @@
     },
     "/RealOutputs/Net/Changes" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 1 ], [ 120000000, 2 ], [ 220000000, 3 ], [ 320000000, 4 ], [ 420000000, 5 ], [ 540000000, 6 ] ],
+      "records" : [ [ 0, 1 ], [ 320000000, 2 ], [ 420000000, 3 ], [ 640000000, 4 ] ],
       "type" : "int64"
     },
     "/RealOutputs/Net/Choice" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 1 ], [ 120000000, 2 ], [ 220000000, 1 ], [ 320000000, 4 ], [ 420000000, 1 ], [ 520000000, -1 ] ],
+      "records" : [ [ 0, 1 ], [ 320000000, 4 ], [ 420000000, 1 ], [ 620000000, -1 ] ],
       "type" : "int64"
+    },
+    "/RealOutputs/Net/Counts" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 6, -3 ] ], [ 120000000, [ 10, -3 ] ], [ 240000000, [ 13, -3 ] ] ],
+      "type" : "int64[]"
     },
     "/RealOutputs/Net/Enabled" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, true ], [ 120000000, false ] ],
       "type" : "boolean"
+    },
+    "/RealOutputs/Net/Flags" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ false, true ] ], [ 120000000, [ true, false ] ] ],
+      "type" : "boolean[]"
     },
     "/RealOutputs/Net/Late" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
@@ -55,24 +65,157 @@
       "records" : [ [ 0, "slow" ], [ 340000000, "auto" ] ],
       "type" : "string"
     },
+    "/RealOutputs/Net/Numbers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 1.5, -1.5 ] ], [ 120000000, [ 2.5, -2.5 ] ], [ 240000000, [ 3.25, -3.25 ] ] ],
+      "type" : "double[]"
+    },
     "/RealOutputs/Net/Plain" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, 0.0 ], [ 120000000, 0.75 ] ],
       "type" : "double"
     },
+    "/RealOutputs/Net/Power" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"watts\"}",
+      "metadataChanges" : [ [ 340000000, "{\"source\":\"AdvantageKit\",\"unit\":\"kilowatts\"}" ] ],
+      "records" : [ [ 0, 3.0 ], [ 120000000, 5.0 ], [ 240000000, 6.5 ], [ 340000000, 6.5 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Net/Raw" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "0607" ], [ 120000000, "0a07" ], [ 240000000, "0d07" ] ],
+      "type" : "raw"
+    },
     "/RealOutputs/Net/Speed" : {
       "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"meters per second\"}",
       "records" : [ [ 0, 1.5 ], [ 120000000, 2.5 ], [ 240000000, 3.25 ] ],
       "type" : "double"
+    },
+    "/RealOutputs/Net/Words" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "slow", "x" ] ], [ 340000000, [ "auto", "x" ] ] ],
+      "type" : "string[]"
     }
   },
   "nt" : {
+    "/AdvantageKit/DriverStation/Joystick0/AxesAvailable" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 0, 3 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/AxisRawValues" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int[]",
+      "values" : [ [ ], [ 0, 0 ] ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/AxisValues" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "float[]",
+      "values" : [ [ ], [ 0.5, -0.25 ] ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/ButtonValues" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 0, 1 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/ButtonsAvailable" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 0, 1 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/IsGamepad" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "boolean",
+      "values" : [ false, true ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/Name" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "string",
+      "values" : [ "", "Pad" ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/POVValues" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int[]",
+      "values" : [ [ ] ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/POVsAvailable" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 0 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/SupportedOutputs" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 0 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/Touchpad/0/Finger/0/Down" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "boolean",
+      "values" : [ true ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/Touchpad/0/Finger/0/X" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "float",
+      "values" : [ 0.25 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/Touchpad/0/Finger/0/Y" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "float",
+      "values" : [ 0.5 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/Touchpad/0/FingerCount" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 1 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/TouchpadCount" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 0, 1 ]
+    },
+    "/AdvantageKit/DriverStation/Joystick0/Type" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int",
+      "values" : [ 0, 1 ]
+    },
     "/AdvantageKit/NetworkInputs/Auto" : {
       "properties" : {
         "mutable" : "false"
       },
       "type" : "string",
-      "values" : [ "Left", "Right", "Left", "Back", "Left", "" ]
+      "values" : [ "Left", "Back", "Left", "" ]
     },
     "/AdvantageKit/NetworkInputs/Tuning/Enabled" : {
       "properties" : {
@@ -114,14 +257,21 @@
         "mutable" : "false"
       },
       "type" : "int",
-      "values" : [ 1, 2, 3, 4, 5, 6 ]
+      "values" : [ 1, 2, 3, 4 ]
     },
     "/AdvantageKit/RealOutputs/Net/Choice" : {
       "properties" : {
         "mutable" : "false"
       },
       "type" : "int",
-      "values" : [ 1, 2, 1, 4, 1, -1 ]
+      "values" : [ 1, 4, 1, -1 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Counts" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "int[]",
+      "values" : [ [ 6, -3 ], [ 10, -3 ], [ 13, -3 ] ]
     },
     "/AdvantageKit/RealOutputs/Net/Enabled" : {
       "properties" : {
@@ -129,6 +279,13 @@
       },
       "type" : "boolean",
       "values" : [ true, false ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Flags" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "boolean[]",
+      "values" : [ [ false, true ], [ true, false ] ]
     },
     "/AdvantageKit/RealOutputs/Net/Late" : {
       "properties" : {
@@ -144,12 +301,34 @@
       "type" : "string",
       "values" : [ "slow", "auto" ]
     },
+    "/AdvantageKit/RealOutputs/Net/Numbers" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "double[]",
+      "values" : [ [ 1.5, -1.5 ], [ 2.5, -2.5 ], [ 3.25, -3.25 ] ]
+    },
     "/AdvantageKit/RealOutputs/Net/Plain" : {
       "properties" : {
         "mutable" : "false"
       },
       "type" : "double",
       "values" : [ 0.0, 0.75 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Power" : {
+      "properties" : {
+        "mutable" : "false",
+        "unit" : "kilowatts"
+      },
+      "type" : "double",
+      "values" : [ 3.0, 5.0, 6.5 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Raw" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "raw",
+      "values" : [ "0607", "0a07", "0d07" ]
     },
     "/AdvantageKit/RealOutputs/Net/Speed" : {
       "properties" : {
@@ -158,6 +337,13 @@
       },
       "type" : "double",
       "values" : [ 1.5, 2.5, 3.25 ]
+    },
+    "/AdvantageKit/RealOutputs/Net/Words" : {
+      "properties" : {
+        "mutable" : "false"
+      },
+      "type" : "string[]",
+      "values" : [ [ "slow", "x" ], [ "auto", "x" ] ]
     },
     "/AdvantageKit/Timestamp" : {
       "properties" : {
@@ -186,7 +372,7 @@
         "mutable" : false
       },
       "type" : "string[]",
-      "values" : [ [ ], [ "Left" ], [ "Left", "Right" ], [ "Left", "Right", "Middle" ], [ "Left", "Right", "Middle", "Back" ], [ "Left", "Right", "Back" ], [ ] ]
+      "values" : [ [ ], [ "Left" ], [ "Left", "Right" ], [ "Left", "Right", "Middle" ], [ "Left", "Right", "Middle", "Back" ], [ "Left", "Right", "Back" ], [ "Left", "Right" ], [ ] ]
     },
     "/Auto/selected/tune" : {
       "properties" : { },
@@ -198,7 +384,7 @@
         "mutable" : true
       },
       "type" : "string",
-      "values" : [ "", "Left", "Right", "Left", "Back", "Left", "" ]
+      "values" : [ "", "Left", "Back", "Left", "" ]
     },
     "/Tuning/Enabled" : {
       "properties" : { },
@@ -229,7 +415,7 @@
   "replay" : {
     "/NetworkInputs/Auto" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, "Left" ], [ 120000000, "Right" ], [ 220000000, "Left" ], [ 320000000, "Back" ], [ 420000000, "Left" ], [ 540000000, "" ] ],
+      "records" : [ [ 0, "Left" ], [ 320000000, "Back" ], [ 420000000, "Left" ], [ 640000000, "" ] ],
       "type" : "string"
     },
     "/NetworkInputs/Tuning/Enabled" : {
@@ -259,18 +445,28 @@
     },
     "/ReplayOutputs/Net/Changes" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 1 ], [ 120000000, 2 ], [ 220000000, 3 ], [ 320000000, 4 ], [ 420000000, 5 ], [ 540000000, 6 ] ],
+      "records" : [ [ 0, 1 ], [ 320000000, 2 ], [ 420000000, 3 ], [ 640000000, 4 ] ],
       "type" : "int64"
     },
     "/ReplayOutputs/Net/Choice" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 1 ], [ 120000000, 2 ], [ 220000000, 1 ], [ 320000000, 4 ], [ 420000000, 1 ] ],
+      "records" : [ [ 0, 1 ], [ 320000000, 4 ], [ 420000000, 1 ] ],
       "type" : "int64"
+    },
+    "/ReplayOutputs/Net/Counts" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 6, -3 ] ], [ 120000000, [ 10, -3 ] ], [ 240000000, [ 13, -3 ] ] ],
+      "type" : "int64[]"
     },
     "/ReplayOutputs/Net/Enabled" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, true ], [ 120000000, false ] ],
       "type" : "boolean"
+    },
+    "/ReplayOutputs/Net/Flags" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ false, true ] ], [ 120000000, [ true, false ] ] ],
+      "type" : "boolean[]"
     },
     "/ReplayOutputs/Net/Late" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
@@ -282,15 +478,36 @@
       "records" : [ [ 0, "slow" ], [ 340000000, "auto" ] ],
       "type" : "string"
     },
+    "/ReplayOutputs/Net/Numbers" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 1.5, -1.5 ] ], [ 120000000, [ 2.5, -2.5 ] ], [ 240000000, [ 3.25, -3.25 ] ] ],
+      "type" : "double[]"
+    },
     "/ReplayOutputs/Net/Plain" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, 0.0 ], [ 120000000, 0.75 ] ],
       "type" : "double"
     },
+    "/ReplayOutputs/Net/Power" : {
+      "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"watts\"}",
+      "metadataChanges" : [ [ 340000000, "{\"source\":\"AdvantageKit\",\"unit\":\"kilowatts\"}" ] ],
+      "records" : [ [ 0, 3.0 ], [ 120000000, 5.0 ], [ 240000000, 6.5 ], [ 340000000, 6.5 ] ],
+      "type" : "double"
+    },
+    "/ReplayOutputs/Net/Raw" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "0607" ], [ 120000000, "0a07" ], [ 240000000, "0d07" ] ],
+      "type" : "raw"
+    },
     "/ReplayOutputs/Net/Speed" : {
       "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"meters per second\"}",
       "records" : [ [ 0, 1.5 ], [ 120000000, 2.5 ], [ 240000000, 3.25 ] ],
       "type" : "double"
+    },
+    "/ReplayOutputs/Net/Words" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "slow", "x" ] ], [ 340000000, [ "auto", "x" ] ] ],
+      "type" : "string[]"
     }
   }
 }

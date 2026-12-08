@@ -55,6 +55,7 @@ public class NetworkRobot extends LoggedRobot {
       switch (step.get("input").asText()) {
         case "speed" -> speed.set(step.get("value").asDouble());
         case "mode" -> mode.set(step.get("value").asText());
+        case "remove" -> chooser.remove(step.get("value").asText());
         case "default" -> chooser.setDefault(step.get("value").asText());
         default -> chooser.clear();
       }
@@ -63,9 +64,16 @@ public class NetworkRobot extends LoggedRobot {
     Logger.recordOutput("Net/Plain", plain.get());
     Logger.recordOutput("Net/Enabled", enabled.get());
     Logger.recordOutput("Net/Mode", mode.get());
-    Integer choice = chooser.get();
+    Integer choice = chooser.getSelected();
     Logger.recordOutput("Net/Choice", choice == null ? -1 : choice);
     Logger.recordOutput("Net/Changes", changes.size());
     Logger.recordOutput("Net/Late", late.get());
+    double s = speed.get();
+    Logger.recordOutput("Net/Raw", new byte[] {(byte) (int) (s * 4), 7});
+    Logger.recordOutput("Net/Flags", new boolean[] {s > 2.0, enabled.get()});
+    Logger.recordOutput("Net/Counts", new long[] {(long) (s * 4), -3});
+    Logger.recordOutput("Net/Numbers", new double[] {s, -s});
+    Logger.recordOutput("Net/Words", new String[] {mode.get(), "x"});
+    Logger.recordOutput("Net/Power", s * 2.0, mode.get().equals("slow") ? "watts" : "kilowatts");
   }
 }

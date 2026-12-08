@@ -1,5 +1,5 @@
 {
- "about": "The network robot: a number, boolean and string tuned from a dashboard and set by the robot, a number with no default, a number the dashboard set before the robot made it, in the steps run before the robot starts, and a chooser whose options are added, removed and cleared, its default changed and its choice made from the dashboard, some not among its options; its log published to NetworkTables, and replayed. Written by hand.",
+ "about": "The network robot: a number, boolean and string tuned from a dashboard and set by the robot, a number with no default, a number the dashboard set before the robot made it, in the steps run before the robot starts, and a chooser whose options are added, removed and cleared, its default changed and removed and its choice made from the dashboard, some not among its options; an output of each array type, raw bytes and a unit that changes, a gamepad with a touchpad, and a choice the dashboard made before the chooser was; its log published to NetworkTables, and replayed. Written by hand.",
  "robot": "network",
  "compare": [
   "/NetworkInputs/",
@@ -10,7 +10,8 @@
   "/AdvantageKit/NetworkInputs/",
   "/AdvantageKit/Timestamp",
   "/Tuning/",
-  "/Auto/"
+  "/Auto/",
+  "/AdvantageKit/DriverStation/Joystick0/"
  ],
  "typesOnly": [
   "/AdvantageKit/Timestamp"
@@ -59,6 +60,37 @@
    "op": "run",
    "seconds": 0.1,
    "enabled": true
+  },
+  {
+   "op": "touchpad",
+   "name": "Pad",
+   "type": 1,
+   "isGamepad": true,
+   "count": 1,
+   "fingers": 1,
+   "touches": [
+    [
+     0,
+     0,
+     true,
+     0.25,
+     0.5
+    ]
+   ]
+  },
+  {
+   "op": "joystick",
+   "axesAvailable": 3,
+   "buttonsAvailable": 1,
+   "povsAvailable": 0,
+   "axes": {
+    "0": 0.5,
+    "1": -0.25
+   },
+   "buttons": {
+    "0": true
+   },
+   "povs": {}
   },
   {
    "op": "netset",
@@ -116,6 +148,16 @@
   },
   {
    "op": "netset",
+   "input": "remove",
+   "value": "Back"
+  },
+  {
+   "op": "run",
+   "seconds": 0.1,
+   "enabled": true
+  },
+  {
+   "op": "netset",
    "input": "clear",
    "value": null
   },
@@ -136,6 +178,12 @@
    "topic": "/Tuning/Late",
    "type": "double",
    "value": 4.0
+  },
+  {
+   "op": "dashboard",
+   "topic": "/Auto/selected/tune",
+   "type": "string",
+   "value": "Right"
   }
  ]
 }

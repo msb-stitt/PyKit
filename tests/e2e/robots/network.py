@@ -47,6 +47,8 @@ class NetworkRobot(LoggedRobot):
                 self.speed.value = step["value"]
             elif step["input"] == "mode":
                 self.mode.value = step["value"]
+            elif step["input"] == "remove":
+                self.chooser.remove(step["value"])
             elif step["input"] == "default":
                 self.chooser.setDefault(step["value"])
             else:
@@ -55,7 +57,18 @@ class NetworkRobot(LoggedRobot):
         Logger.recordOutput("Net/Plain", self.plain.value)
         Logger.recordOutput("Net/Enabled", self.enabled.value)
         Logger.recordOutput("Net/Mode", self.mode.value)
-        choice = self.chooser.get()
+        choice = self.chooser.getSelected()
         Logger.recordOutput("Net/Choice", -1 if choice is None else choice)
         Logger.recordOutput("Net/Changes", len(self.changes))
         Logger.recordOutput("Net/Late", self.late.value)
+        speed = self.speed.value
+        Logger.recordOutput("Net/Raw", bytes([int(speed * 4), 7]))
+        Logger.recordOutput("Net/Flags", [speed > 2.0, self.enabled.value])
+        Logger.recordOutput("Net/Counts", [int(speed * 4), -3])
+        Logger.recordOutput("Net/Numbers", [speed, -speed])
+        Logger.recordOutput("Net/Words", [self.mode.value, "x"])
+        Logger.recordOutput(
+            "Net/Power",
+            speed * 2.0,
+            "watts" if self.mode.value == "slow" else "kilowatts",
+        )
