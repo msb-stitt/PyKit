@@ -4,7 +4,7 @@ import threading
 
 from wpilib import RobotController
 from pykit.alertlogger import AlertLogger
-from pykit.autolog import AutoLogInputManager, AutoLogOutputManager
+from pykit.autolog import AutoLogOutputManager
 from pykit.inputs.loggableds import LoggedDriverStation
 from pykit.inputs.loggablepowerdistribution import LoggedPowerDistribution
 from pykit.inputs.loggablesystemstats import LoggedSystemStats
@@ -165,7 +165,9 @@ class Logger:
 
             if cls.isReplay():
                 rs = cls.replaySource
-                if rs is not None:
+                if (
+                    rs is not None
+                ):  # pragma: no branch, isReplay is a replay source being set
                     rs.start()
 
             if not cls.isReplay():
@@ -192,7 +194,8 @@ class Logger:
                     sys.stdout = cls._console_recorder_stdout
                     sys.stderr = cls._console_recorder_stderr
                     cls._console_wrapped = True
-                except (AttributeError, RuntimeError, TypeError):
+                # pragma: no cover: assigning sys's streams and making a recorder do not raise
+                except (AttributeError, RuntimeError, TypeError):  # pragma: no cover
                     # If sys streams are missing or recorder construction failed
                     pass
 
@@ -215,11 +218,13 @@ class Logger:
             # Restore console if we wrapped it
             if cls._console_wrapped:
                 try:
-                    if cls._orig_stdout is not None:
+                    # pragma: no branch: start keeps both streams when it wraps the console
+                    if cls._orig_stdout is not None:  # pragma: no branch
                         sys.stdout = cls._orig_stdout
-                    if cls._orig_stderr is not None:
+                    if cls._orig_stderr is not None:  # pragma: no branch
                         sys.stderr = cls._orig_stderr
-                except (AttributeError, RuntimeError):
+                # pragma: no cover: assigning sys's streams does not raise
+                except (AttributeError, RuntimeError):  # pragma: no cover
                     # Restoring original streams failed
                     pass
                 cls._console_wrapped = False
@@ -230,7 +235,9 @@ class Logger:
 
             if cls.isReplay():
                 rs = cls.replaySource
-                if rs is not None:
+                if (
+                    rs is not None
+                ):  # pragma: no branch, isReplay is a replay source being set
                     rs.end()
 
             RobotController.set_time_source(RobotController.get_monotonic_time)
@@ -340,12 +347,6 @@ class Logger:
                 cls.recordOutput(
                     "Logger/SystemStatsMS", (autoLogStart - systemStart) / 1_000_000.0
                 )
-                # Log all auto-logged inputs
-                for logged_input in AutoLogInputManager.getInputs():
-                    logged_input.toLog(
-                        cls.entry.getSubTable("/"),
-                        "/" + logged_input.__class__.__name__,
-                    )
 
             cls.recordOutput(
                 "Logger/AutoLogOutputMS", (alertLogStart - autoLogStart) / 1_000_000.0

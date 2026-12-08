@@ -101,7 +101,8 @@ class NT4Publisher(LogDataReciever):
                     publisher.set_float_array(newValue.value, table.getTimestamp())
                 case LogValue.LoggableType.DoubleArray:
                     publisher.set_double_array(newValue.value, table.getTimestamp())
-                case LogValue.LoggableType.StringArray:
+                # pragma: no branch: the cases above are each loggable type
+                case LogValue.LoggableType.StringArray:  # pragma: no branch
                     publisher.set_string_array(newValue.value, table.getTimestamp())
 
         self.lastTable = table

@@ -1,0 +1,581 @@
+"""Unit tests for what only PyKit has and what no scenario in e2e/ reaches."""
+
+import re
+import time
+from dataclasses import dataclass, field
+from functools import cached_property
+from pathlib import Path
+from typing import Any, Callable, Iterator
+
+import hal
+import pytest
+import wpilib
+import wpiutil.sync
+from ntcore import NetworkTableInstance
+from wpilog import DataLogWriter
+
+from pykit.autolog import (
+    AutoLogOutputManager,
+    autolog,
+    autolog_output,
+    autologgable_output,
+)
+from pykit.inputs import loggableds, loggablesystemstats
+from pykit.inputs.loggableds import LoggedDriverStation
+from pykit.inputs.loggablesystemstats import LoggedSystemStats
+from pykit.loggedrobot import LoggedRobot
+from pykit.logger import Logger, _ConsoleRecorder
+from pykit.logreplaysource import LogReplaySource
+from pykit.logtable import LogTable
+from pykit.logvalue import LogValue
+from pykit.networktables.loggednetworkchooser import LoggedNetworkChooser
+from pykit.networktables.loggednetworknumber import LoggedNetworkNumber
+from pykit.wpilog import wpilogwriter
+from pykit.wpilog.wpilogreader import WPILOGReader
+from pykit.wpilog.wpilogwriter import WPILOGWriter
+
+Type = LogValue.LoggableType
+
+
+class _Replay(LogReplaySource):
+    """A replay source of cycles cycles, each one nanosecond after the last."""
+
+    def __init__(self, cycles: int) -> None:
+        self.cycles = cycles
+        self.read = 0
+
+    def start(self) -> None:
+        pass
+
+    def updateTable(self, _table: LogTable) -> bool:
+        self.read += 1
+        _table.setTimestamp(self.read)
+        return self.read <= self.cycles
+
+
+@pytest.fixture(name="logger")
+def fixture_logger(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """A Logger as a new robot program has it, not capturing the console, put back after."""
+    for name, value in (
+        ("replaySource", None),
+        ("running", False),
+        ("cycleCount", 0),
+        ("entry", LogTable(0)),
+        ("outputTable", LogTable(0)),
+        ("metadata", {}),
+        ("dataRecievers", []),
+        ("dashboardInputs", []),
+        ("checkConsole", False),
+    ):
+        monkeypatch.setattr(Logger, name, value)
+    yield
+    Logger.end()
+    hal.simulation.reset_all_sim_data()
+    wpilib.DriverStationBackend.reset_cached_hid_data()
+
+
+@pytest.fixture(name="nt")
+def fixture_nt() -> Iterator[NetworkTableInstance]:
+    """The default NetworkTables instance, started locally and stopped after."""
+    inst = NetworkTableInstance.get_default()
+    inst.start_local()
+    yield inst
+    inst.stop_local()
+
+
+def _waitFor(condition: Callable[[], bool]) -> None:
+    """Waits up to 5 s for condition to hold."""
+    end = time.monotonic() + 5.0
+    while not condition():
+        assert time.monotonic() < end, "timed out"
+        time.sleep(0.01)
+
+
+GETTERS = [
+    ("getRaw", Type.Raw, b"\x01"),
+    ("getBoolean", Type.Boolean, True),
+    ("getInteger", Type.Integer, 3),
+    ("getFloat", Type.Float, 0.5),
+    ("getDouble", Type.Double, 1.5),
+    ("getString", Type.String, "a"),
+    ("getBooleanArray", Type.BooleanArray, [True]),
+    ("getIntegerArray", Type.IntegerArray, [1]),
+    ("getFloatArray", Type.FloatArray, [0.5]),
+    ("getDoubleArray", Type.DoubleArray, [1.5]),
+    ("getStringArray", Type.StringArray, ["a"]),
+]
+
+
+@pytest.mark.parametrize("getter, logType, value", GETTERS)
+def test_table_getters(getter: str, logType: LogValue.LoggableType, value: Any) -> None:
+    """Each typed getter gives its type's value, and its default for a missing key or a key of
+    another type."""
+    table = LogTable(0)
+    table.putValue("Key", LogValue.withType(logType, value))
+    other = Type.String if logType != Type.String else Type.Integer
+    table.putValue(
+        "Other", LogValue.withType(other, "b" if other == Type.String else 4)
+    )
+    default = object()
+    get = getattr(table, getter)
+    assert get("Key", default) == value
+    assert get("Missing", default) is default
+    assert get("Other", default) is default
+
+
+def test_table_empty_list_and_subtable() -> None:
+    """An empty list is not logged where its key has no type, and a subtable gives its own
+    entries alone."""
+    table = LogTable(0)
+    table.put("Empty", [])
+    table.getSubTable("Sub").put("X", 1)
+    table.put("Y", 2)
+    assert "/Empty" not in table.getAll()
+    assert list(table.getSubTable("Sub").getAll(True)) == ["/Sub/X"]
+    assert sorted(table.getAll()) == ["/Sub/X", "/Y"]
+
+
+def test_value_types() -> None:
+    """A value of no loggable type is refused; json reads as a string, as AdvantageKit reads it."""
+    with pytest.raises(TypeError, match="list type"):
+        LogValue([1, "a"])
+    with pytest.raises(TypeError, match="Unsupported type"):
+        LogValue({})
+    assert Type.fromNT4Type("double[]") == Type.DoubleArray
+    assert Type.fromNT4Type("json") == Type.String
+    assert Type.fromNT4Type("other") == Type.Raw
+    assert Type.fromWPILOGType("json") == Type.String
+
+
+class _Stream:
+    """A stream whose flush fails, and whose write fails if asked."""
+
+    def __init__(self, failWrite: bool = False) -> None:
+        self.written: list[str] = []
+        self.failWrite = failWrite
+
+    def write(self, s: str) -> None:
+        if self.failWrite:
+            raise ValueError("closed")
+        self.written.append(s)
+
+    def flush(self) -> None:
+        raise OSError("flush")
+
+
+def test_console_recorder(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The console is recorded line by line, the rest on a flush, past a stream that fails."""
+    lines: list[tuple[str, Any]] = []
+    monkeypatch.setattr(
+        Logger, "recordOutput", lambda key, value, unit=None: lines.append((key, value))
+    )
+    stream = _Stream()
+    recorder = _ConsoleRecorder(stream)
+    recorder.write("one\ntw")
+    recorder.flush()
+    recorder.flush()
+    assert lines == [("Console", "one"), ("Console", "tw")]
+    assert stream.written == ["one\ntw"]
+
+
+def test_console_recorder_fails_quietly(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A Logger that is not ready, and a stream that is closed, do not stop a print."""
+
+    def fail(key: str, value: Any, unit: str | None = None) -> None:
+        raise RuntimeError("not ready")
+
+    monkeypatch.setattr(Logger, "recordOutput", fail)
+    stream = _Stream()
+    _ConsoleRecorder(stream).write("a\n")
+    _ConsoleRecorder(_Stream(failWrite=True)).write("b\n")
+    assert stream.written == ["a\n"]
+
+
+@pytest.mark.usefixtures("logger")
+def test_logger_not_running() -> None:
+    """A Logger not running gives the monotonic time, and its cycle methods do nothing."""
+    before = wpilib.RobotController.get_monotonic_time()
+    assert Logger.getTimestamp() >= before
+    assert Logger.periodicBeforeUser() is False
+    Logger.periodicAfterUser(0, 0)
+    Logger.end()
+    assert Logger.cycleCount == 1
+    assert Logger.entry.getAll() == {}
+
+
+@pytest.mark.usefixtures("logger")
+def test_logger_start_twice_and_replay_metadata() -> None:
+    """Starting a running Logger does nothing, and metadata is not recorded in replay."""
+    Logger.setReplaySource(_Replay(5))
+    Logger.recordMetadata("Key", "value")
+    assert not Logger.metadata
+    Logger.start()
+    Logger.start()
+    assert Logger.cycleCount == 1
+
+
+@pytest.mark.usefixtures("logger")
+def test_logger_without_console() -> None:
+    """A Logger told not to capture the console leaves it as it is."""
+    stdout = __import__("sys").stdout
+    Logger.start()
+    assert __import__("sys").stdout is stdout
+    Logger.end()
+    assert __import__("sys").stdout is stdout
+
+
+def _writeLog(path: Path, header: str, build: Callable[[DataLogWriter], None]) -> str:
+    log = DataLogWriter(str(path), header)
+    build(log)
+    log.stop()
+    return str(path)
+
+
+@pytest.mark.usefixtures("logger")
+def test_replay_of_invalid_log(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A log written by neither library is refused, and the Logger says the robot did not
+    start."""
+    path = _writeLog(tmp_path / "other.wpilog", "Other", lambda log: None)
+    Logger.setReplaySource(WPILOGReader(path))
+    Logger.start()
+    out = capsys.readouterr().out
+    assert "invalid data log" in out
+    assert "did not start properly" in out
+
+
+def test_reader_refuses_microseconds(tmp_path: Path) -> None:
+    """A log whose timestamps are not in nanoseconds is refused, as AdvantageKit refuses it."""
+    path = _writeLog(
+        tmp_path / "us.wpilog",
+        "PyKit",
+        lambda log: log.start("/Timestamp", "int64", '{"unit":"microseconds"}', 1),
+    )
+    reader = WPILOGReader(path)
+    reader.start()
+    with pytest.raises(RuntimeError, match="incompatible timestamp unit"):
+        reader.updateTable(LogTable(0))
+
+
+def test_reader_records(tmp_path: Path) -> None:
+    """The reader drops a record before the first timestamp, a replay's outputs and a record of
+    no entry; reads past an entry's finish; and drops a unit its metadata no longer gives.
+    """
+
+    def build(log: DataLogWriter) -> None:
+        stamp = log.start("/Timestamp", "int64", '{"unit":"nanoseconds"}', 1)
+        volts = log.start("/Volts", "double", '{"unit":"volts"}', 1)
+        early = log.start("/Early", "double", "", 1)
+        replayed = log.start("/ReplayOutputs/Sum", "double", "", 1)
+        log.append_double(early, 9.0, 1)
+        log.append_integer(stamp, 1000, 1)
+        log.append_double(volts, 1.0, 1)
+        log.append_double(replayed, 2.0, 1)
+        log.set_metadata(volts, "{}", 2)
+        log.append_integer(stamp, 2000, 2)
+        log.append_double(volts, 3.0, 2)
+        log.finish(replayed, 3)
+        log.append_integer(stamp, 3000, 3)
+
+    path = _writeLog(tmp_path / "records.wpilog", "PyKit", build)
+    with open(path, "ab") as file:
+        # A record of entry 99, which no start names: each length one byte, at 4 us
+        file.write(bytes([0, 99, 1, 4, 1]))
+    reader = WPILOGReader(path)
+    reader.start()
+    table = LogTable(0)
+    assert reader.updateTable(table)
+    first = table.getAll()["/Volts"]
+    assert (table.getTimestamp(), first.value, first.unit) == (1000, 1.0, "volts")
+    assert sorted(table.getAll()) == ["/Volts"]
+    assert reader.updateTable(table)
+    second = table.getAll()["/Volts"]
+    assert (table.getTimestamp(), second.value, second.unit) == (2000, 3.0, None)
+    assert not reader.updateTable(table)
+    assert table.getTimestamp() == 3000
+
+
+def test_writer_cannot_make_its_folder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A folder that cannot be made leaves the writer closed, and a table put to it is
+    dropped."""
+    locked = tmp_path / "locked"
+    locked.mkdir(mode=0o500)
+    writer = WPILOGWriter(path=str(locked / "logs"))
+    writer.start()
+    writer.putTable(LogTable(0))
+    assert "Failed to create log folder" in capsys.readouterr().out
+    assert not writer.isOpen
+
+
+def test_writer_cannot_open_its_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A file that cannot be made leaves the writer closed."""
+    locked = tmp_path / "locked"
+    locked.mkdir(mode=0o500)
+    writer = WPILOGWriter(str(locked / "a.wpilog"))
+    writer.start()
+    assert "Failed to open WPILOG file" in capsys.readouterr().out
+    assert not writer.isOpen
+
+
+@pytest.mark.usefixtures("logger")
+def test_writer_overwrites(tmp_path: Path) -> None:
+    """A log named for a file that exists takes its place."""
+    path = tmp_path / "a.wpilog"
+    path.write_bytes(b"old")
+    writer = WPILOGWriter(str(path))
+    writer.start()
+    writer.end()
+    assert path.read_bytes()[:6] == b"WPILOG"
+
+
+@pytest.mark.usefixtures("logger")
+def test_writer_with_no_temporary_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A replay's log is not sent to AdvantageScope where there is no temporary folder."""
+    missing = tmp_path / "missing"
+    monkeypatch.setattr(wpilogwriter, "gettempdir", lambda: str(missing))
+    Logger.setReplaySource(_Replay(1))
+    writer = WPILOGWriter(str(tmp_path / "a.wpilog"))
+    writer.start()
+    writer.end()
+    assert not missing.exists()
+
+
+class _Clock:
+    """A monotonic clock a test sets."""
+
+    now = 0
+
+    @classmethod
+    def get_monotonic_time(cls) -> int:
+        return cls.now
+
+
+class _Robot:
+    """A robot that is not simulated."""
+
+    @staticmethod
+    def is_simulation() -> bool:
+        return False
+
+
+def test_writer_names_on_a_robot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On a robot, the log takes the date once the Driver Station has been attached with a valid
+    clock for more than 5 s, as AdvantageKit's does, starting again when it detaches; with the
+    field management system attached and no event or match, the name is the date alone.
+    """
+    monkeypatch.setattr(wpilogwriter, "RobotBase", _Robot)
+    monkeypatch.setattr(wpilogwriter, "RobotController", _Clock)
+    writer = WPILOGWriter(path=str(tmp_path))
+    writer.start()
+    table = LogTable(0)
+    table.put("SystemStats/EpochTimeValid", True)
+
+    def put(now: int, attached: bool) -> None:
+        _Clock.now = now
+        table.setTimestamp(now)
+        table.put("DriverStation/DSAttached", attached)
+        writer.putTable(table)
+
+    put(0, True)
+    put(5_000_000_000, True)
+    assert writer.logDate is None
+    put(5_000_000_001, False)
+    assert writer.dsAttachedTime is None
+    put(6_000_000_000, True)
+    put(11_000_000_001, True)
+    assert writer.logDate is not None
+    table.put("DriverStation/FMSAttached", True)
+    put(11_000_000_002, True)
+    writer.end()
+    assert re.fullmatch(r"pykit_\d\d-\d\d-\d\d_\d\d-\d\d-\d\d\.wpilog", writer.filename)
+    assert [p.name for p in tmp_path.iterdir()] == [writer.filename]
+
+
+@pytest.mark.usefixtures("logger")
+def test_driver_station_detached() -> None:
+    """A replayed Driver Station that was not attached is not given to WPILib as new data."""
+    event = wpiutil.sync.make_event(True, False)
+    hal.provide_new_data_event_handle(event)
+    try:
+        table = LogTable(0)
+        table.put("DSAttached", False)
+        LoggedDriverStation.loadFromTable(table)
+        assert not wpiutil.sync.wait_for_object(event, 0.1)[0]
+        table.put("DSAttached", True)
+        LoggedDriverStation.loadFromTable(table)
+        assert wpiutil.sync.wait_for_object(event, 0.1)[0]
+    finally:
+        hal.remove_new_data_event_handle(event)
+        wpiutil.sync.destroy_event(event)
+
+
+def test_count_all_bits() -> None:
+    """A mask of all 64 bits counts 64, as AdvantageKit counts it."""
+    assert loggableds._count(-1) == 64  # pylint: disable=protected-access
+
+
+def test_system_stats_clients(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each NetworkTables client is logged while connected, and as not connected after."""
+    monkeypatch.setattr(LoggedSystemStats, "lastNTRemoteIds", set())
+    server = NetworkTableInstance.create()
+    monkeypatch.setattr(
+        loggablesystemstats,
+        "NetworkTableInstance",
+        type("_NT", (), {"get_default": lambda: server}),
+    )
+    server.start_server("", "127.0.0.1", "", 5811)
+    client = NetworkTableInstance.create()
+    try:
+        client.set_server("127.0.0.1", 5811)
+        client.start_client("unit")
+        _waitFor(lambda: len(server.get_connections()) == 1)
+        (connection,) = server.get_connections()
+        table = LogTable(0)
+        LoggedSystemStats._saveNTClients(table)  # pylint: disable=protected-access
+        values = {k: v.value for k, v in table.getAll().items()}
+        prefix = f"/{connection.remote_id}/"
+        assert values[prefix + "Connected"] is True
+        assert values[prefix + "IPAddress"] == "127.0.0.1"
+        assert values[prefix + "RemotePort"] == connection.remote_port
+        assert values[
+            prefix + "ProtocolVersion"
+        ] == connection.protocol_version.to_bytes(4)
+        client.stop_client()
+        _waitFor(lambda: len(server.get_connections()) == 0)
+        table = LogTable(0)
+        LoggedSystemStats._saveNTClients(table)  # pylint: disable=protected-access
+        assert {k: v.value for k, v in table.getAll().items()} == {
+            prefix + "Connected": False
+        }
+    finally:
+        NetworkTableInstance.destroy(client)
+        NetworkTableInstance.destroy(server)
+
+
+@pytest.mark.usefixtures("logger", "nt")
+def test_chooser_before_logger_starts() -> None:
+    """A chooser made in replay before the Logger starts has no selection until an option is
+    added, which selects the default; removing an option it does not have changes nothing.
+    """
+    Logger.setReplaySource(_Replay(1))
+    chooser: LoggedNetworkChooser[int] = LoggedNetworkChooser("UnitReplay")
+    assert chooser.selectedValue is None
+    chooser.setDefault("A")
+    chooser.add("A", 1)
+    chooser.remove("Missing")
+    assert chooser.selectedValue == "A"
+    assert chooser.options == {"A": 1}
+
+
+@pytest.mark.usefixtures("logger")
+def test_chooser_takes_the_dashboards_choice(nt: NetworkTableInstance) -> None:
+    """A chooser with no selection takes the dashboard's choice where none waits to be read."""
+    chooser: LoggedNetworkChooser[int] = LoggedNetworkChooser("UnitChoice")
+    chooser.add("A", 1)
+    chooser.add("B", 2)
+    tune = nt.get_string_topic("/UnitChoice/selected/tune").publish()
+    tune.set("B")
+    _waitFor(lambda: chooser.selectedSubscriber.get() == "B")
+    chooser.selectedSubscriber.read_queue()
+    chooser.selectedValue = None
+    chooser.periodic()
+    assert chooser.get() == 2
+
+
+@pytest.mark.usefixtures("nt")
+def test_network_value_called() -> None:
+    """A network value called gives its value."""
+    assert LoggedNetworkNumber("/Unit/Number", 2.5)() == 2.5
+
+
+@pytest.mark.usefixtures("logger")
+def test_robot_off_simulation() -> None:
+    """A robot that is not simulated does not run its simulation init, and ending it twice is
+    as ending it once."""
+    calls: list[str] = []
+
+    class Robot(LoggedRobot):
+        def simulation_init(self) -> None:
+            calls.append("simulation_init")
+
+    robot = Robot()
+    robot.useTiming = False
+    robot.is_simulation = lambda: False
+    Logger.setReplaySource(_Replay(1))
+    Logger.start()
+    robot.start_competition()
+    robot.end_competition()
+    robot.end_competition()
+    assert not calls
+    assert robot.notifier == 0
+
+
+def test_autolog_nested_and_unreadable(capsys: pytest.CaptureFixture[str]) -> None:
+    """@autolog() logs and reads back a nested input, and says which field types it cannot
+    read, leaving those fields as they are."""
+
+    @autolog()
+    @dataclass
+    class Inner:
+        count: int = 1
+
+    @autolog
+    @dataclass
+    class Holder:
+        inner: Inner = field(default_factory=Inner)
+
+    @autolog
+    @dataclass
+    class Odd:
+        blobs: list[bytes] = field(default_factory=list)
+        number: complex = 0j
+
+    table = LogTable(0)
+    Holder(Inner(5)).toLog(table, "In")  # type: ignore[attr-defined]  # pylint: disable=no-member
+    assert table.getAll()["/In/Inner/Count"].value == 5
+    read = Holder()
+    read.fromLog(table, "In")  # type: ignore[attr-defined]  # pylint: disable=no-member
+    assert read.inner.count == 5
+    odd = Odd([b"x"], 1j)
+    odd.fromLog(table, "Odd")  # type: ignore[attr-defined]  # pylint: disable=no-member
+    assert (odd.blobs, odd.number) == ([b"x"], 1j)
+    out = capsys.readouterr().out
+    assert "Failed to read of type list[bytes]" in out
+    assert "Failed to read of type <class 'complex'>" in out
+
+
+def test_autolog_output_members(monkeypatch: pytest.MonkeyPatch) -> None:
+    """autolog_output logs a cached property, a type given to it, and an object holding itself
+    once."""
+    monkeypatch.setattr(AutoLogOutputManager, "logged_members", {})
+
+    @autologgable_output
+    class Outputs:
+        def __init__(self) -> None:
+            self.me = self
+
+        @autolog_output("Unit/Count", log_type=Type.Double)
+        def count(self) -> float:
+            return 3.0
+
+        @autolog_output("Unit/Name")  # type: ignore[prop-decorator]
+        @cached_property
+        def name(self) -> str:
+            return "a"
+
+    table = LogTable(0)
+    AutoLogOutputManager.publish_all(table, [Outputs()])
+    values = {k: (v.log_type, v.value) for k, v in table.getAll().items()}
+    assert values == {
+        "/Unit/Count": (Type.Double, 3.0),
+        "/Unit/Name": (Type.String, "a"),
+    }

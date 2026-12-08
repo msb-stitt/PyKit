@@ -1,6 +1,6 @@
 """A robot whose inputs, of each type autolog takes, are set by a scenario's steps, as
 java/src/test/java/pykit/e2e/robots/InputsRobot.java is in Java. It records each input again as an
-output, so a replay shows what it read back; offers an autolog_output method; raises the alerts
+output, so a replay shows what it read back; offers autolog_output methods, of a number and a struct; raises the alerts
 the steps give it; and asks for a REV power distribution module 1 to be logged."""
 
 import queue
@@ -54,6 +54,11 @@ class InputsRobot(LoggedRobot):
     def sum(self) -> float:
         """The number and the integer's sum."""
         return self.inputs.number + self.inputs.integer
+
+    @autolog_output("Auto/Pose")
+    def pose(self) -> Pose2d:
+        """A pose from the number and the integer, a struct logged by autolog_output."""
+        return Pose2d(self.inputs.number, self.inputs.integer, Rotation2d(0.5))
 
     def robot_periodic(self) -> None:
         while not PENDING.empty():

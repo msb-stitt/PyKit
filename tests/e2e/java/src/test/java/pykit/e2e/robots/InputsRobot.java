@@ -20,7 +20,7 @@ import org.wpilib.util.Alert;
 /**
  * A robot whose inputs, of each type @AutoLog takes, are set by a scenario's steps, as
  * tests/e2e/robots/inputs.py is in Python. It records each input again as an output, so a replay
- * shows what it read back; offers an @AutoLogOutput method; raises the alerts the steps give it;
+ * shows what it read back; offers @AutoLogOutput methods, of a number and a struct; raises the alerts the steps give it;
  * and asks for a REV power distribution module 1 to be logged.
  */
 public class InputsRobot extends LoggedRobot {
@@ -63,6 +63,12 @@ public class InputsRobot extends LoggedRobot {
   @AutoLogOutput(key = "Auto/Sum")
   public double sum() {
     return inputs.number + inputs.integer;
+  }
+
+  /** A pose from the number and the integer, a struct logged by AdvantageKit's @AutoLogOutput. */
+  @AutoLogOutput(key = "Auto/Pose")
+  public Pose2d pose() {
+    return new Pose2d(inputs.number, inputs.integer, new Rotation2d(0.5));
   }
 
   @Override

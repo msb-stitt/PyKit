@@ -13,30 +13,6 @@ class _HasAutoLogInfo(typing.Protocol):
     _autolog_output_info: typing.Dict[str, typing.Any]
 
 
-class AutoLogInputManager:
-    """A manager class for handling automatic input loading of dataclass fields."""
-
-    logged_classes: typing.List[typing.Any] = []
-
-    @classmethod
-    def register_class(cls, class_to_register: typing.Any):
-        """
-        Registers a class for automatic input loading.
-
-        :param class_to_register: The class type to register.
-        """
-        cls.logged_classes.append(class_to_register)
-
-    @classmethod
-    def getInputs(cls) -> typing.List[typing.Any]:
-        """
-        Returns the list of registered classes for input loading.
-
-        :return: A list of registered classes.
-        """
-        return cls.logged_classes
-
-
 class AutoLogOutputManager:
     """A manager class for handling automatic logging of output members (fields/methods)."""
 
@@ -358,16 +334,8 @@ def autolog(cls=None, /):
                     if new_value is not None:
                         setattr(self, name, new_value)
 
-        def registerAutologged(self) -> None:
-            """Registers the class instance with the AutoLogInputManager after initialization."""
-            print(f"[AutoLog] registering {self.name}")
-            AutoLogInputManager.register_class(self)
-
         setattr(clS, "toLog", toLog)
         setattr(clS, "fromLog", fromLog)
-        # https://docs.python.org/3/library/dataclasses.html#dataclasses.__post_init__
-        # https://docs.python.org/3/reference/expressions.html#private-name-mangling
-        setattr(cls, f"_{clS.__class__.__name__}__post_init__", registerAutologged)
 
         return clS
 

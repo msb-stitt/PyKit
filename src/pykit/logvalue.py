@@ -174,10 +174,13 @@ class LogValue:
             Converts a WPILOG type string to a `LoggableType`.
 
             :param typeStr: The WPILOG type string.
-            :return: The corresponding `LoggableType`, or `Raw` if not found.
+            :return: The corresponding `LoggableType`: `String` for json, as AdvantageKit's, and
+                `Raw` for a type not found.
             """
             if typeStr in _WPILOG_TYPES:
                 return LogValue.LoggableType(_WPILOG_TYPES.index(typeStr) + 1)
+            if typeStr == "json":
+                return LogValue.LoggableType.String
             return LogValue.LoggableType.Raw
 
         @staticmethod
@@ -186,10 +189,13 @@ class LogValue:
             Converts an NT4 type string to a `LoggableType`.
 
             :param typeStr: The NT4 type string.
-            :return: The corresponding `LoggableType`, or `Raw` if not found.
+            :return: The corresponding `LoggableType`: `String` for json, as AdvantageKit's, and
+                `Raw` for a type not found.
             """
             if typeStr in _NT4_TYPES:
                 return LogValue.LoggableType(_NT4_TYPES.index(typeStr) + 1)
+            if typeStr == "json":
+                return LogValue.LoggableType.String
             return LogValue.LoggableType.Raw
 
 

@@ -213,7 +213,8 @@ class WPILOGReader(LogReplaySource):
                                         entryType, record.get_double_array(), customType
                                     ),
                                 )
-                            case LogValue.LoggableType.StringArray:
+                            # pragma: no branch: the cases above are each loggable type
+                            case LogValue.LoggableType.StringArray:  # pragma: no branch
                                 table.putValue(
                                     entry,
                                     LogValue.withType(

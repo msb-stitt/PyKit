@@ -11,7 +11,10 @@ class LogReplaySource:
         Initializes the replay source.
         This method should be implemented by subclasses to prepare for data replay.
         """
-        raise NotImplementedError("must be implemented by a subclass")
+        # pragma: no cover: each replay source overrides it
+        raise NotImplementedError(
+            "must be implemented by a subclass"
+        )  # pragma: no cover
 
     def end(self):
         """
@@ -26,4 +29,7 @@ class LogReplaySource:
         :param _table: The `LogTable` to populate with new data.
         :return: True if the table was successfully updated, False if the end of the replay is reached.
         """
-        raise NotImplementedError("must be implemented by a subclass")
+        # pragma: no cover: each replay source overrides it
+        raise NotImplementedError(
+            "must be implemented by a subclass"
+        )  # pragma: no cover

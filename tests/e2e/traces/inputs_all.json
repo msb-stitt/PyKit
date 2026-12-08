@@ -636,6 +636,11 @@
       "records" : [ [ 120000000, [ ] ] ],
       "type" : "string[]"
     },
+    "/RealOutputs/Auto/Pose" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0, 0.0, 0.5 ] ], [ 120000000, [ 1.5, 7.0, 0.5 ] ], [ 220000000, [ -2.0, 7.0, 0.5 ] ] ],
+      "type" : "struct:Pose2d"
+    },
     "/RealOutputs/Auto/Sum" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, 0.0 ], [ 120000000, 8.5 ], [ 220000000, 5.0 ] ],
@@ -1422,6 +1427,11 @@
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, 12.0 ], [ 120000000, 11.5 ], [ 220000000, 10.0 ] ],
       "type" : "double"
+    },
+    "/ReplayOutputs/Auto/Pose" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0, 0.0, 0.5 ] ], [ 120000000, [ 1.5, 7.0, 0.5 ] ], [ 220000000, [ -2.0, 7.0, 0.5 ] ] ],
+      "type" : "struct:Pose2d"
     },
     "/ReplayOutputs/Auto/Sum" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",

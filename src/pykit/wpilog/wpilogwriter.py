@@ -111,7 +111,8 @@ class WPILOGWriter(LogDataReciever):
             os.remove(fullPath)
         try:
             self.log = DataLogWriter(fullPath, wpilogconstants.extraHeader)
-        except PermissionError as e:
+        except RuntimeError as e:
+            # RobotPy's DataLogWriter raises RuntimeError where Java's raises IOException
             print(f"[WPILogWriter] Failed to open WPILOG file! ({e})")
             return
 
@@ -253,8 +254,10 @@ class WPILOGWriter(LogDataReciever):
                 # Existing field changed - log new value
                 appendData = True
 
-            # Detect and warn about type changes
-            elif newValue.log_type != self.entryTypes[key]:
+            # Detect and warn about type changes. pragma: no cover: two values of different
+            # types are not equal, so the test above takes them, and LogTable refuses a key's
+            # second type
+            elif newValue.log_type != self.entryTypes[key]:  # pragma: no cover
                 print(
                     f"[WPILOGWriter] Type of {key} changed from "
                     f"{self.entryTypes[key]} to {newValue.log_type}, skipping log"
@@ -302,7 +305,8 @@ class WPILOGWriter(LogDataReciever):
                         self.log.append_double_array(
                             entryId, newValue.value, timestampNs
                         )
-                    case LogValue.LoggableType.StringArray:
+                    # pragma: no branch: the cases above are each loggable type
+                    case LogValue.LoggableType.StringArray:  # pragma: no branch
                         self.log.append_string_array(
                             entryId, newValue.value, timestampNs
                         )
