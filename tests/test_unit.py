@@ -914,7 +914,7 @@ def test_power_distribution_faults_and_channels(
 
     monkeypatch.setattr(loggablepowerdistribution, "RobotBase", Robot)
     logged = LoggedPowerDistribution.__new__(LoggedPowerDistribution)
-    logged.distribution = _Distribution()  # type: ignore[assignment]
+    logged.distribution = _Distribution()
     table = LogTable(0)
     logged.saveToTable(table)
     assert (
