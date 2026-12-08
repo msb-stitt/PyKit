@@ -46,6 +46,7 @@ pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_94: a miss
 pykit.inputs.loggableds.xǁLoggedDriverStationǁsaveToTable__mutmut_253: bytes() copies the buffer's bytes whatever its format
 pykit.inputs.loggableds.xǁLoggedDriverStationǁsaveToTable__mutmut_271: a touchpad holds two fingers, so the slice ends at the struct's last value either way
 pykit.inputs.loggableds.xǁLoggedDriverStationǁsaveToTable__mutmut_7: WPILib gives the alliance and the location both or neither
+pykit.inputs.loggablesystemstats.xǁLoggedSystemStatsǁ_saveNTClients__mutmut_40: a protocol version is a small positive number, which packs to the same four bytes signed or unsigned
 pykit.loggedrobot.xǁLoggedRobotǁend_competition__mutmut_2: destroying notifier 0, which the HAL never gives, does nothing
 pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_14: differs only in real time: under stepped time each cycle's alarm is set for after now, and an alarm a nanosecond later or an interval of 1 ns is not seen
 pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_17: differs only in real time: under stepped time each cycle's alarm is set for after now, and an alarm a nanosecond later or an interval of 1 ns is not seen
@@ -75,6 +76,9 @@ pykit.logtable.xǁLogTableǁgetInteger__mutmut_6: typing.cast does nothing at ru
 pykit.logtable.xǁLogTableǁgetRaw__mutmut_6: typing.cast does nothing at run time
 pykit.logtable.xǁLogTableǁgetStringArray__mutmut_6: typing.cast does nothing at run time
 pykit.logtable.xǁLogTableǁgetString__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetSubTable__mutmut_10: nothing reads a table's depth
+pykit.logtable.xǁLogTableǁgetSubTable__mutmut_11: nothing reads a table's depth
+pykit.logtable.xǁLogTableǁgetSubTable__mutmut_12: nothing reads a table's depth
 pykit.logvalue.x__bits__mutmut_14: Python 3.14 and later pack a float as a complex one, whose real part keeps its bits, so the comparison by bits is the same
 pykit.logvalue.x__bits__mutmut_21: Python 3.14 and later pack a double as a complex one, whose real part keeps its bits, so the comparison by bits is the same
 pykit.logvalue.x__bits__mutmut_28: Python 3.14 and later pack a float as a complex one, whose real part keeps its bits, so the comparison by bits is the same

@@ -1022,6 +1022,10 @@ def test_system_stats_clients(monkeypatch: pytest.MonkeyPatch) -> None:
         assert values[
             prefix + "ProtocolVersion"
         ] == connection.protocol_version.to_bytes(4)
+        # A client still connected at the next save is not logged as disconnected
+        table = LogTable(0)
+        LoggedSystemStats._saveNTClients(table)  # pylint: disable=protected-access
+        assert table.getAll()[f"/{connection.remote_id}/Connected"].value is True
         client.stop_client()
         _waitFor(lambda: len(server.get_connections()) == 0)
         table = LogTable(0)
