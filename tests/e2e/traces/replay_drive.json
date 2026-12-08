@@ -1,5 +1,55 @@
 {
   "log" : {
+    "/RealMetadata/Drive" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "replay" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/LoggedRobot/FullCycleMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/LoggedRobot/LogPeriodicMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/LoggedRobot/UserCodeMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Logger/AlertLogMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Logger/AutoLogMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Logger/ConduitSaveMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Logger/DashboardInputsMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Logger/DriverStationMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/Logger/EntryUpdateMS" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ] ],
+      "type" : "double"
+    },
     "/RealOutputs/Out/Button1" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, false ], [ 520000000, true ], [ 720000000, false ], [ 920000000, true ], [ 1120000000, false ], [ 1320000000, true ], [ 1520000000, false ] ],
@@ -42,6 +92,16 @@
     }
   },
   "replay" : {
+    "/RealMetadata/Drive" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "replay" ] ],
+      "type" : "string"
+    },
+    "/ReplayMetadata/Drive" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "replay" ] ],
+      "type" : "string"
+    },
     "/ReplayOutputs/Out/Button1" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, false ], [ 520000000, true ], [ 720000000, false ], [ 920000000, true ], [ 1120000000, false ], [ 1320000000, true ], [ 1520000000, false ] ],

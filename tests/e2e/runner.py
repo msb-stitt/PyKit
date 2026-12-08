@@ -165,6 +165,8 @@ def replay(scenario: dict[str, Any], log: str, replayOf: str) -> None:
     through the log as fast as it can and ends at its end."""
     wpilib.simulation.pause_timing()
     wpilib.simulation.restart_timing()
+    for key, value in scenario.get("metadata", {}).items():
+        Logger.recordMetadata(key, value)
     robot = ROBOTS[scenario["robot"]](log, replayOf)
     thread = threading.Thread(target=_compete, args=(robot,), daemon=True)
     thread.start()

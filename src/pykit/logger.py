@@ -109,13 +109,13 @@ class Logger:
     @classmethod
     def recordMetadata(cls, key: str, value: str):
         """
-        Records metadata information.
-        This is only active when not in replay mode.
+        Records metadata information, as AdvantageKit's Logger does: only before the Logger
+        starts, and in replay too, under ReplayMetadata.
 
         :param key: The key for the metadata.
         :param value: The metadata value.
         """
-        if not cls.isReplay():
+        if not cls.running:
             cls.metadata[key] = value
 
     @classmethod
@@ -340,19 +340,20 @@ class Logger:
             alertLogStart = RobotController.get_monotonic_time()
             AlertLogger.periodic(cls.outputTable)
             alertLogEnd = RobotController.get_monotonic_time()
+            # AdvantageKit's names: its ConduitSaveMS times the system stats and power
+            # distribution, as this does
             if not cls.isReplay():
                 cls.recordOutput(
                     "Logger/DriverStationMS", (systemStart - dsStart) / 1_000_000.0
                 )
-                cls.recordOutput(
-                    "Logger/SystemStatsMS", (autoLogStart - systemStart) / 1_000_000.0
-                )
-
             cls.recordOutput(
-                "Logger/AutoLogOutputMS", (alertLogStart - autoLogStart) / 1_000_000.0
+                "Logger/ConduitSaveMS", (autoLogStart - systemStart) / 1_000_000.0
             )
             cls.recordOutput(
-                "Logger/AlertLoggerMS", (alertLogEnd - alertLogStart) / 1_000_000.0
+                "Logger/AutoLogMS", (alertLogStart - autoLogStart) / 1_000_000.0
+            )
+            cls.recordOutput(
+                "Logger/AlertLogMS", (alertLogEnd - alertLogStart) / 1_000_000.0
             )
             cls.recordOutput("LoggedRobot/UserCodeMS", userCodeLength / 1_000_000.0)
             periodicAfterLength = alertLogEnd - dsStart

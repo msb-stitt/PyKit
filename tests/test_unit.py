@@ -1,6 +1,8 @@
 """Unit tests for what only PyKit has and what no scenario in e2e/ reaches."""
 
 import re
+import sys
+import threading
 import time
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -23,6 +25,7 @@ from pykit.autolog import (
 from pykit.inputs import loggableds, loggablesystemstats
 from pykit.inputs.loggableds import LoggedDriverStation
 from pykit.inputs.loggablesystemstats import LoggedSystemStats
+from pykit import logger as loggerModule
 from pykit.loggedrobot import LoggedRobot
 from pykit.logger import Logger, _ConsoleRecorder
 from pykit.logreplaysource import LogReplaySource
@@ -43,9 +46,13 @@ class _Replay(LogReplaySource):
     def __init__(self, cycles: int) -> None:
         self.cycles = cycles
         self.read = 0
+        self.ended = False
 
     def start(self) -> None:
         pass
+
+    def end(self) -> None:
+        self.ended = True
 
     def updateTable(self, _table: LogTable) -> bool:
         self.read += 1
@@ -205,13 +212,93 @@ def test_logger_not_running() -> None:
 
 @pytest.mark.usefixtures("logger")
 def test_logger_start_twice_and_replay_metadata() -> None:
-    """Starting a running Logger does nothing, and metadata is not recorded in replay."""
+    """Starting a running Logger does nothing; metadata is recorded in replay under
+    ReplayMetadata, and not once the Logger runs."""
     Logger.setReplaySource(_Replay(5))
     Logger.recordMetadata("Key", "value")
-    assert not Logger.metadata
     Logger.start()
     Logger.start()
+    Logger.recordMetadata("Late", "value")
     assert Logger.cycleCount == 1
+    assert Logger.metadata == {"Key": "value"}
+    assert Logger.entry.getString("ReplayMetadata/Key", "") == "value"
+    assert Logger.entry.getString("RealMetadata/Key", "") == ""
+
+
+@pytest.mark.usefixtures("logger")
+def test_logger_captures_the_console(capsys: pytest.CaptureFixture[str]) -> None:
+    """A Logger capturing the console records each line printed to either stream, passes it on,
+    and puts both streams back when it ends; started again, it captures them again."""
+    Logger.checkConsole = True
+    stdout, stderr = sys.stdout, sys.stderr
+    for _ in range(2):
+        Logger.start()
+        Logger.start()
+        assert isinstance(sys.stdout, _ConsoleRecorder) and sys.stdout.orig is stdout
+        assert isinstance(sys.stderr, _ConsoleRecorder) and sys.stderr.orig is stderr
+        print("out")
+        assert Logger.outputTable.getString("Console", "") == "out"
+        sys.stderr.write("err\n")
+        assert Logger.outputTable.getString("Console", "") == "err"
+        Logger.end()
+        assert sys.stdout is stdout and sys.stderr is stderr
+    captured = capsys.readouterr()
+    assert captured.out == (
+        "Logger started\nLogger in normal logging mode\nout\nLogger ended\n" * 2
+    )
+    assert captured.err == "err\n" * 2
+
+
+class _SteppingClock:
+    """A monotonic clock 1 ms later at each read, and a time source that is not set."""
+
+    now = 0
+
+    @classmethod
+    def get_monotonic_time(cls) -> int:
+        cls.now += 1_000_000
+        return cls.now
+
+    @staticmethod
+    def set_time_source(_source: Callable[[], int]) -> None:
+        pass
+
+
+@pytest.mark.usefixtures("logger")
+@pytest.mark.parametrize("replay", [False, True])
+def test_cycle_timing(monkeypatch: pytest.MonkeyPatch, replay: bool) -> None:
+    """Each part of a cycle is timed in milliseconds under AdvantageKit's names, on a clock read
+    by the Logger alone: the timestamp is one read more than replay's update."""
+    monkeypatch.setattr(loggerModule, "RobotController", _SteppingClock)
+    if replay:
+        Logger.setReplaySource(_Replay(5))
+    Logger.start()
+    Logger.periodicAfterUser(3_000_000, 5_000_000)
+    timing = {
+        key: Logger.outputTable.getDouble(key, -1.0)
+        for key in (
+            "Logger/EntryUpdateMS",
+            "Logger/DriverStationMS",
+            "Logger/DashboardInputsMS",
+            "Logger/ConduitSaveMS",
+            "Logger/AutoLogMS",
+            "Logger/AlertLogMS",
+            "LoggedRobot/UserCodeMS",
+            "LoggedRobot/LogPeriodicMS",
+            "LoggedRobot/FullCycleMS",
+        )
+    }
+    assert timing == {
+        "Logger/EntryUpdateMS": 1.0 if replay else 2.0,
+        "Logger/DriverStationMS": 1.0,
+        "Logger/DashboardInputsMS": 1.0,
+        "Logger/ConduitSaveMS": 1.0,
+        "Logger/AutoLogMS": 1.0,
+        "Logger/AlertLogMS": 1.0,
+        "LoggedRobot/UserCodeMS": 3.0,
+        "LoggedRobot/LogPeriodicMS": 9.0,
+        "LoggedRobot/FullCycleMS": 12.0,
+    }
 
 
 @pytest.mark.usefixtures("logger")
@@ -242,7 +329,10 @@ def test_replay_of_invalid_log(
     Logger.start()
     out = capsys.readouterr().out
     assert "invalid data log" in out
-    assert "did not start properly" in out
+    assert (
+        "End of replay reached\n"
+        "[ERROR] This robot did not start properly, is the replay logfile from PyKit?\n"
+    ) in out
 
 
 def test_reader_refuses_microseconds(tmp_path: Path) -> None:
@@ -498,9 +588,9 @@ def test_network_value_called() -> None:
 
 
 @pytest.mark.usefixtures("logger")
-def test_robot_off_simulation() -> None:
-    """A robot that is not simulated does not run its simulation init, and ending it twice is
-    as ending it once."""
+def test_robot_off_simulation(capsys: pytest.CaptureFixture[str]) -> None:
+    """A robot that is not simulated does not run its simulation init; its replay's end ends the
+    Logger and the replay; and ending it twice is as ending it once."""
     calls: list[str] = []
 
     class Robot(LoggedRobot):
@@ -510,13 +600,42 @@ def test_robot_off_simulation() -> None:
     robot = Robot()
     robot.useTiming = False
     robot.is_simulation = lambda: False
-    Logger.setReplaySource(_Replay(1))
+    replay = _Replay(1)
+    Logger.setReplaySource(replay)
     Logger.start()
     robot.start_competition()
+    assert not Logger.running
+    assert replay.ended
     robot.end_competition()
     robot.end_competition()
     assert not calls
     assert robot.notifier == 0
+    assert capsys.readouterr().out == (
+        "Logger started\nLogger in replay mode\nRobot startup complete!\n"
+        "End of replay reached\nLogger ended\n"
+    )
+
+
+@pytest.mark.usefixtures("logger")
+def test_robot_loop_ends_with_its_notifier() -> None:
+    """Ending the competition wakes the loop's wait, and the loop ends the Logger."""
+    robot = LoggedRobot()
+    Logger.start()
+    thread = threading.Thread(target=robot.start_competition, daemon=True)
+    thread.start()
+    _waitFor(lambda: Logger.cycleCount > 1)
+    robot.end_competition()
+    thread.join(5)
+    assert not thread.is_alive()
+    assert not Logger.running
+
+
+def test_robot_period(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A robot's period is held in nanoseconds, as AdvantageKit's is."""
+    monkeypatch.setattr(LoggedRobot, "default_period", 1.5)
+    robot = LoggedRobot()
+    assert robot._periodNs == 1_500_000_000  # pylint: disable=protected-access
+    robot.end_competition()
 
 
 def test_autolog_nested_and_unreadable(capsys: pytest.CaptureFixture[str]) -> None:

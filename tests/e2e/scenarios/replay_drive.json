@@ -1,8 +1,9 @@
 {
-  "about": "The replay test's drive: a sensor only the simulation changes, and outputs from it, a gamepad and the robot's mode. Written by hand.",
+  "about": "The replay test's drive: a sensor only the simulation changes, and outputs from it, a gamepad and the robot's mode, with metadata and the cycle's timing, each 0 ms under stepped time. Written by hand.",
   "robot": "replay",
-  "compare": ["/RealOutputs/Out/", "/Sensor/"],
-  "replay": ["/ReplayOutputs/Out/", "/Sensor/"],
+  "metadata": {"Drive": "replay"},
+  "compare": ["/RealOutputs/Out/", "/Sensor/", "/RealMetadata/", "/RealOutputs/Logger/EntryUpdateMS", "/RealOutputs/Logger/DriverStationMS", "/RealOutputs/Logger/DashboardInputsMS", "/RealOutputs/Logger/ConduitSaveMS", "/RealOutputs/Logger/AutoLogMS", "/RealOutputs/Logger/AlertLogMS", "/RealOutputs/LoggedRobot/UserCodeMS", "/RealOutputs/LoggedRobot/LogPeriodicMS", "/RealOutputs/LoggedRobot/FullCycleMS"],
+  "replay": ["/ReplayOutputs/Out/", "/Sensor/", "/RealMetadata/", "/ReplayMetadata/"],
   "steps": [
     {"op": "run", "seconds": 0.5, "enabled": false},
     {"op": "joystick", "axesAvailable": 3, "buttonsAvailable": 7, "povsAvailable": 1, "axes": {"1": -0.4}, "buttons": {"1": true, "2": true}, "povs": {"0": "UP"}},
