@@ -6,6 +6,7 @@ robot replay its own log, and that log is compared too."""
 import json
 import math
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -36,7 +37,16 @@ def fixture_logDir() -> Iterator[Path]:
 def test_scenario_matches_advantagekit(name: str, logDir: Path):
     scenario = json.loads((E2E / "scenarios" / f"{name}.json").read_text())
     log = logDir / f"{name}.wpilog"
-    nt = runner.run(scenario, str(log))
+    named = None
+    if scenario.get("logFolder"):
+        folder = logDir / "logs"
+        folder.mkdir()
+        nt = runner.run(scenario, str(folder))
+        (file,) = folder.glob("*.wpilog")
+        file.rename(log)
+        named = masked(file.name)
+    else:
+        nt = runner.run(scenario, str(log))
     ours: dict[str, Any] = {
         "log": logtrace.decode(
             str(log), scenario["compare"], tuple(scenario.get("typesOnly", ()))
@@ -53,9 +63,11 @@ def test_scenario_matches_advantagekit(name: str, logDir: Path):
     }
     if nt is not None:
         ours["nt"] = nt
+    if named is not None:
+        ours["file"] = named
     theirs = json.loads((E2E / "traces" / f"{name}.json").read_text())
     theirs = {
-        part: entries if part == "nt" else comparable(entries)
+        part: comparable(entries) if part in ("log", "replay") else entries
         for part, entries in theirs.items()
     }
     difference = first_difference(theirs, ours, scenario.get("tolerance", TOLERANCE))
@@ -149,6 +161,14 @@ def assert_replayed(
             entry["records"][: len(replays)], replays, tolerance, key
         )
         assert difference is None, difference
+
+
+def masked(filename: str) -> str:
+    """A log's name with its library's prefix, its date and its random identifier masked, as
+    java/'s ScenarioTraceTest masks it."""
+    filename = re.sub(r"^(akit|pykit)_", "LIBRARY_", filename)
+    filename = re.sub(r"\d\d-\d\d-\d\d_\d\d-\d\d-\d\d", "DATE", filename)
+    return re.sub(r"[0-9a-f]{16}", "IDENTIFIER", filename)
 
 
 def comparable(entries: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:

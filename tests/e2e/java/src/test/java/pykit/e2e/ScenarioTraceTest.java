@@ -53,8 +53,21 @@ class ScenarioTraceTest {
     JsonNode scenario = JSON.readTree(scenarioFile.toFile());
     Path folder = Files.createTempDirectory("pykit-e2e");
     Path log = folder.resolve(name + ".wpilog");
-    runRobot(scenarioFile.toString(), log.toString());
     Map<String, Object> trace = new TreeMap<>();
+    if (scenario.has("logFolder")) {
+      Path logs = Files.createDirectory(folder.resolve("logs"));
+      runRobot(scenarioFile.toString(), logs.toString());
+      Path file;
+      try (Stream<Path> list = Files.list(logs)) {
+        file = list.filter(p -> p.toString().endsWith(".wpilog")).reduce((a, b) -> {
+          throw new IllegalStateException("more than one log");
+        }).orElseThrow();
+      }
+      Files.move(file, log);
+      trace.put("file", masked(file.getFileName().toString()));
+    } else {
+      runRobot(scenarioFile.toString(), log.toString());
+    }
     List<String> typesOnly =
         scenario.has("typesOnly") ? strings(scenario.get("typesOnly")) : List.of();
     trace.put(
@@ -128,6 +141,17 @@ class ScenarioTraceTest {
     out.put(log, 0, 8).putInt(extra.length).put(extra);
     out.put(log, 12 + extraLength, log.length - 12 - extraLength);
     return out.array();
+  }
+
+  /**
+   * A log's name with its library's prefix, its date and its random identifier masked, as
+   * tests/e2e/test_e2e.py masks it.
+   */
+  private static String masked(String filename) {
+    return filename
+        .replaceFirst("^(akit|pykit)_", "LIBRARY_")
+        .replaceAll("\\d\\d-\\d\\d-\\d\\d_\\d\\d-\\d\\d-\\d\\d", "DATE")
+        .replaceAll("[0-9a-f]{16}", "IDENTIFIER");
   }
 
   /** Runs ScenarioMain with args in a JVM of its own, and fails unless it ends well. */

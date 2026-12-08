@@ -5,7 +5,6 @@ from tempfile import gettempdir
 
 from typing import TYPE_CHECKING
 
-from hal import MatchType
 from wpilib import RobotBase, RobotController
 from wpilog import DataLogWriter
 from pykit.logdatareciever import LogDataReciever
@@ -13,6 +12,9 @@ from pykit.logger import Logger
 from pykit.logtable import LogTable
 from pykit.logvalue import LogValue
 from pykit.wpilog import wpilogconstants
+
+# How long the Driver Station is attached with a valid clock before the log takes the date
+TIMESTAMP_UPDATE_DELAY_NS = 5_000_000_000
 
 if TYPE_CHECKING:
     from wpilog import DataLog
@@ -36,7 +38,7 @@ class WPILOGWriter(LogDataReciever):
     folder: str
     filename: str
     randomIdentifier: str
-    dsAttachedTime: float = 0.0
+    dsAttachedTime: int | None = None
     autoRename: bool
     logDate: datetime.datetime | None
     logMatchText: str
@@ -66,7 +68,9 @@ class WPILOGWriter(LogDataReciever):
             else path
         )
 
-        self.randomIdentifier = f"{random.randint(0, 0xFFFF):04X}"
+        self.randomIdentifier = "".join(
+            f"{random.randint(0, 0xFFFF):04x}" for _ in range(4)
+        )
 
         if path is None:
             self.folder = os.path.abspath(
@@ -147,6 +151,54 @@ class WPILOGWriter(LogDataReciever):
 
         # DataLogManager.stop()
 
+    def _rename(self, table: LogTable) -> None:
+        """Renames the log as AdvantageKit's writer does: by the date once the Driver Station has
+        been attached with a valid clock for 5 s, or at once in simulation, and while the field
+        management system is attached, by the event and the match."""
+        if self.logDate is None:
+            if (
+                table.get("DriverStation/DSAttached", False)
+                and table.get("SystemStats/EpochTimeValid", False)
+            ) or RobotBase.is_simulation():
+                if self.dsAttachedTime is None:
+                    self.dsAttachedTime = RobotController.get_monotonic_time()
+                elif (
+                    RobotController.get_monotonic_time() - self.dsAttachedTime
+                    > TIMESTAMP_UPDATE_DELAY_NS
+                    or RobotBase.is_simulation()
+                ):
+                    self.logDate = datetime.datetime.now()
+            else:
+                self.dsAttachedTime = None
+
+        matchLetter = {1: "p", 2: "q", 3: "e"}.get(
+            table.get("DriverStation/MatchType", 0)
+        )
+        if matchLetter is not None:
+            self.logMatchText = matchLetter + str(
+                table.get("DriverStation/MatchNumber", 0)
+            )
+
+        filename = "pykit_" + (
+            self.randomIdentifier
+            if self.logDate is None
+            else self.logDate.strftime("%y-%m-%d_%H-%M-%S")
+        )
+        if table.get("DriverStation/FMSAttached", False):
+            eventName = table.get("DriverStation/EventName", "").lower()
+            if eventName != "":
+                filename += f"_{eventName}"
+            if self.logMatchText != "":
+                filename += f"_{self.logMatchText}"
+        filename += ".wpilog"
+        if self.filename != filename:
+            print(f"[WPILogWriter] Renaming log to {filename}")
+            os.rename(
+                os.path.join(self.folder, self.filename),
+                os.path.join(self.folder, filename),
+            )
+            self.filename = filename
+
     def putTable(self, table: LogTable) -> None:
         """
         Writes a `LogTable` to the `.wpilog` file.
@@ -159,71 +211,7 @@ class WPILOGWriter(LogDataReciever):
         if not self.isOpen:
             return
         if self.autoRename:
-            # Auto-rename log file based on timestamp and match info
-            if self.logDate is None:
-                if (
-                    table.get("DriverStation/DSAttached", False)
-                    and table.get("SystemStats/SystemTimeValid", False)
-                ) or RobotBase.is_simulation():
-                    if self.dsAttachedTime == 0:
-                        self.dsAttachedTime = (
-                            RobotController.get_monotonic_time() // 1000
-                        ) / 1e6
-                    elif (
-                        (RobotController.get_monotonic_time() // 1000) / 1e6
-                        - self.dsAttachedTime
-                    ) > 5 or RobotBase.is_simulation():
-                        self.logDate = datetime.datetime.now()
-                else:
-                    self.dsAttachedTime = 0.0
-
-                matchType: MatchType
-                match table.get("DriverStation/MatchType", 0):
-                    case 1:
-                        matchType = MatchType.PRACTICE
-                    case 2:
-                        matchType = MatchType.QUALIFICATION
-                    case 3:
-                        matchType = MatchType.ELIMINATION
-                    case _:
-                        matchType = MatchType.NONE
-
-                # Build match text prefix (p/q/e + match number)
-                if self.logMatchText == "" and matchType != MatchType.NONE:
-                    match matchType:
-                        case MatchType.PRACTICE:
-                            self.logMatchText = "p"
-                        case MatchType.QUALIFICATION:
-                            self.logMatchText = "q"
-                        case MatchType.ELIMINATION:
-                            self.logMatchText = "e"
-                        case _:
-                            self.logMatchText = "u"
-                    self.logMatchText += str(table.get("DriverStation/MatchNumber", 0))
-
-                # Generate new filename with timestamp, event, and match info
-                filename = "pykit_"
-                if self.logDate is not None:
-                    filename += self.logDate.strftime("%Y%m%d_%H%M%S.%f")
-                    filename += "_"
-                    filename += f"{random.randint(0, 0xFFFF_FFFF_FFFF_FFFF):016X}"
-                else:
-                    filename += self.randomIdentifier
-                eventName = (
-                    table.get("DriverStation/EventName", "").lower().replace(" ", "_")
-                )
-                if eventName != "":
-                    filename += f"_{eventName}"
-                if self.logMatchText != "":
-                    filename += f"_{self.logMatchText}"
-                filename += ".wpilog"
-                if self.filename != filename:
-                    # Rename log file by closing current and opening new
-                    print(f"[WPILogWriter] Renaming log to {filename}")
-                    fullPath = os.path.join(self.folder, self.filename)
-                    os.rename(fullPath, os.path.join(self.folder, filename))
-
-                    self.filename = filename
+            self._rename(table)
 
         timestampNs = table.getTimestamp()
 

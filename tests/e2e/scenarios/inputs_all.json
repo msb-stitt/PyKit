@@ -1,5 +1,5 @@
 {
- "about": "The inputs robot: each @AutoLog input type set and changed, its echo, an @AutoLogOutput method, alerts in the default group and another, AdvantageKit's own group left out, since PyKit raises no alert of its own, the match's data, a gamepad with touchpads, buttons, axes and a POV, a power distribution module, and the system stats both libraries read; replayed. The system stats each library reads from another source in simulation are compared by type and unit alone. Written by hand.",
+ "about": "The inputs robot: each @AutoLog input type set and changed, its echo, an @AutoLogOutput method, alerts in the default group and another, AdvantageKit's own group left out, since PyKit raises no alert of its own, the match's data, a gamepad with touchpads, buttons, axes and a POV, a power distribution module, and the system stats both libraries read; replayed. Each library logs into a folder and names the log itself, the field management system detached before the last cycle. The system stats each library reads from another source in simulation are compared by type and unit alone. Written by hand.",
  "robot": "inputs",
  "compare": [
   "/DriverStation/",
@@ -315,9 +315,22 @@
    "enabled": true
   },
   {
+   "op": "match",
+   "eventName": "MIWLT",
+   "gameData": "B",
+   "matchNumber": 12,
+   "replayNumber": 1,
+   "matchType": "QUALIFICATION",
+   "matchTime": 100.0,
+   "allianceStation": "BLUE_2",
+   "eStop": false,
+   "fmsAttached": false
+  },
+  {
    "op": "run",
    "seconds": 0.1,
    "enabled": false
   }
- ]
+ ],
+ "logFolder": true
 }

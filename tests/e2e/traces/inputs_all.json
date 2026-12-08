@@ -1,4 +1,5 @@
 {
+  "file" : "LIBRARY_DATE.wpilog",
   "log" : {
     "/DriverStation/AllianceStation" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
@@ -27,7 +28,7 @@
     },
     "/DriverStation/FMSAttached" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
       "type" : "boolean"
     },
     "/DriverStation/GameData" : {
@@ -854,7 +855,7 @@
     },
     "/DriverStation/FMSAttached" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
       "type" : "boolean"
     },
     "/DriverStation/GameData" : {
