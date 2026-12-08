@@ -187,7 +187,6 @@ def autolog_output(
         # We'll store a temporary attribute and process it in a class decorator.
         if inspect.isfunction(member):
             # It's a method
-            print(f"[AugoLogOutput] DEBUG: Setting up log for {key}")
             typing.cast(_HasAutoLogInfo, member)._autolog_output_info = {
                 "is_method": True,
                 "log_type": log_type,
@@ -244,6 +243,11 @@ def autologgable_output(cls):
 
     setattr(cls, "_do_autolog", True)
     return cls
+
+
+# The default fromLog gives a table for a struct, which the table gives back when the key is
+# missing, as no logged value is
+_MISSING = typing.cast(bytes, object())
 
 
 def _logName(name: str) -> str:
@@ -315,10 +319,11 @@ def autolog(cls=None, /):
                         elif list_type is str:
                             new_value = table.getStringArray(field_prefix, value)
                         elif hasattr(list_type, "WPIStruct"):
-                            # Unpack WPILib struct array
-                            new_value = wpistruct.unpack_array(
-                                list_type, table.getRaw(field_prefix, b"")
-                            )
+                            # Unpack WPILib struct array, keeping the field's value if the
+                            # key is missing, as AdvantageKit's generated fromLog does
+                            raw = table.getRaw(field_prefix, _MISSING)
+                            if raw is not _MISSING:
+                                new_value = wpistruct.unpack_array(list_type, raw)
                         else:
                             print(
                                 f"[AutoLog] Failed to read of type {field_type} with value {list_type}"
@@ -333,10 +338,11 @@ def autolog(cls=None, /):
                         elif field_type is str:
                             new_value = table.getString(field_prefix, value)
                         elif hasattr(field_type, "WPIStruct"):
-                            # Unpack WPILib struct
-                            new_value = wpistruct.unpack(
-                                field_type, table.getRaw(field_prefix, b"")
-                            )
+                            # Unpack WPILib struct, keeping the field's value if the key is
+                            # missing, as AdvantageKit's generated fromLog does
+                            raw = table.getRaw(field_prefix, _MISSING)
+                            if raw is not _MISSING:
+                                new_value = wpistruct.unpack(field_type, raw)
                         else:
                             print(f"[AutoLog] Failed to read of type {field_type}")
 

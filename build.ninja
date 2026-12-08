@@ -21,8 +21,11 @@ rule python
   description = the tests pass, and cover what tools/check_coverage.py asks
   pool = console
 
+# A mutant whose tests' run raised outside any test, which mutmut calls suspicious, runs again by
+# name, once. Run it on a committed tree: mutmut starts each mutant again when a file other than
+# Python differs from the commit of its last full run, and a run by name then tests only those named
 rule mutate
-  command = .venv/bin/mutmut run && .venv/bin/mutmut results && .venv/bin/python tools/check_mutants.py
+  command = .venv/bin/mutmut run && s=$$(.venv/bin/python tools/check_mutants.py --suspicious) && { [ -z "$$s" ] || .venv/bin/mutmut run $$s; } && .venv/bin/mutmut results && .venv/bin/python tools/check_mutants.py
   description = mutmut kills each mutant but those listed as equivalent
   pool = console
 

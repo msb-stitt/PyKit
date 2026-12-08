@@ -206,6 +206,7 @@ tests/e2e/java/.gradle/
 
 # ninja
 .ninja_log
+.ninja_lock
 
 # Written by NetworkTables where the end-to-end tests run a robot
 networktables.json

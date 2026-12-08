@@ -1,5 +1,12 @@
 """Unit tests for what only PyKit has and what no scenario in e2e/ reaches."""
 
+# One file of tests beside the helpers and fixtures they share, past pylint's 1000 lines
+# pylint: disable=too-many-lines
+
+import ctypes
+import os
+import random
+import socket
 import re
 import sys
 import threading
@@ -10,11 +17,15 @@ from pathlib import Path
 from typing import Any, Callable, Iterator
 
 import hal
+import native.wpihal
 import pytest
 import wpilib
 import wpiutil.sync
+from wpiutil import wpistruct
 from ntcore import NetworkTableInstance
-from wpilog import DataLogWriter
+from wpilib.simulation import DriverStationSim
+from wpilog import DataLogReader, DataLogWriter
+from wpimath import Pose2d, Rotation2d
 
 from pykit.autolog import (
     AutoLogOutputManager,
@@ -22,6 +33,7 @@ from pykit.autolog import (
     autolog_output,
     autologgable_output,
 )
+from pykit.alertlogger import AlertLogger
 from pykit.inputs import loggableds, loggablepowerdistribution, loggablesystemstats
 from pykit.inputs.loggableds import LoggedDriverStation
 from pykit.inputs.loggablepowerdistribution import LoggedPowerDistribution
@@ -34,7 +46,7 @@ from pykit.logtable import LogTable
 from pykit.logvalue import LogValue
 from pykit.networktables.loggednetworkchooser import LoggedNetworkChooser
 from pykit.networktables.loggednetworknumber import LoggedNetworkNumber
-from pykit.wpilog import wpilogwriter
+from pykit.wpilog import wpilogreader, wpilogwriter
 from pykit.wpilog.wpilogreader import WPILOGReader
 from pykit.wpilog.wpilogwriter import WPILOGWriter
 
@@ -143,12 +155,43 @@ def test_table_empty_list_and_subtable() -> None:
     assert sorted(table.getAll()) == ["/Sub/X", "/Y"]
 
 
+def test_table_clone_subtable_and_schemas(capsys: pytest.CaptureFixture[str]) -> None:
+    """A subtable and a clone keep their table's timestamp, a clone its prefix; a struct put in
+    a new table brings its own schema and its nested structs'; and a value of a key's second type
+    is refused, saying so."""
+    table = LogTable(5)
+    sub = table.getSubTable("Sub")
+    clone = LogTable.clone(sub)
+    assert (sub.getTimestamp(), clone.getTimestamp(), clone.prefix) == (5, 5, "/Sub/")
+    fresh = LogTable(0)
+    fresh.put("Pose", Pose2d())
+    assert sorted(fresh.getAll()) == [
+        "/.schema/struct:Pose2d",
+        "/.schema/struct:Rotation2d",
+        "/.schema/struct:Translation2d",
+        "/Pose",
+    ]
+    fresh.put("Pose", 1)
+    fresh.put("Pose", Rotation2d())
+    assert capsys.readouterr().out == (
+        "Failed to write Pose:\n"
+        "Attempted LoggableType.Integer but type is LoggableType.Raw\n"
+        "Failed to insert 1\n"
+        "Failed to write Pose:\n"
+        "Attempted struct:Rotation2d but type is struct:Pose2d\n"
+        f"Failed to insert {wpistruct.pack(Rotation2d())!r}\n"
+    )
+
+
 def test_value_types() -> None:
     """A value of no loggable type is refused; json reads as a string, as AdvantageKit reads it."""
-    with pytest.raises(TypeError, match="list type"):
+    with pytest.raises(TypeError) as error:
         LogValue([1, "a"])
-    with pytest.raises(TypeError, match="Unsupported type"):
+    assert str(error.value) == "Unsupported list type for LogValue"
+    with pytest.raises(TypeError) as error:
         LogValue({})
+    assert str(error.value) == "Unsupported type for LogValue: <class 'dict'>"
+    assert (LogValue([]).log_type, LogValue(1).custom_type) == (Type.IntegerArray, "")
     assert Type.fromNT4Type("double[]") == Type.DoubleArray
     assert Type.fromNT4Type("json") == Type.String
     assert Type.fromNT4Type("other") == Type.Raw
@@ -182,8 +225,16 @@ def test_console_recorder(monkeypatch: pytest.MonkeyPatch) -> None:
     recorder.write("one\ntw")
     recorder.flush()
     recorder.flush()
-    assert lines == [("Console", "one"), ("Console", "tw")]
-    assert stream.written == ["one\ntw"]
+    recorder.write("o\nand\nmore")
+    recorder.flush()
+    assert lines == [
+        ("Console", "one"),
+        ("Console", "tw"),
+        ("Console", "o"),
+        ("Console", "and"),
+        ("Console", "more"),
+    ]
+    assert stream.written == ["one\ntw", "o\nand\nmore"]
 
 
 def test_console_recorder_fails_quietly(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -329,7 +380,10 @@ def test_replay_of_invalid_log(
     Logger.setReplaySource(WPILOGReader(path))
     Logger.start()
     out = capsys.readouterr().out
-    assert "invalid data log" in out
+    assert (
+        "[WPILogReader] invalid data log!\n"
+        "WPILogReader MUST use a WPILog generated with a WPILOGWriter\n"
+    ) in out
     assert (
         "End of replay reached\n"
         "[ERROR] This robot did not start properly, is the replay logfile from PyKit?\n"
@@ -345,13 +399,18 @@ def test_reader_refuses_microseconds(tmp_path: Path) -> None:
     )
     reader = WPILOGReader(path)
     reader.start()
-    with pytest.raises(RuntimeError, match="incompatible timestamp unit"):
+    with pytest.raises(RuntimeError) as error:
         reader.updateTable(LogTable(0))
+    assert str(error.value) == (
+        "[PyKit] The replay log uses an incompatible timestamp unit. Logs must be recorded and "
+        "replayed on the same version of PyKit."
+    )
 
 
 def test_reader_records(tmp_path: Path) -> None:
     """The reader drops a record before the first timestamp, a replay's outputs and a record of
-    no entry; reads past an entry's finish; and drops a unit its metadata no longer gives.
+    no entry; reads past an entry's finish; takes a unit its metadata gives, and drops one it
+    no longer gives, from an entry that had none too; and gives False at the log's end.
     """
 
     def build(log: DataLogWriter) -> None:
@@ -364,10 +423,14 @@ def test_reader_records(tmp_path: Path) -> None:
         log.append_double(volts, 1.0, 1)
         log.append_double(replayed, 2.0, 1)
         log.set_metadata(volts, "{}", 2)
+        log.set_metadata(early, "{}", 2)
         log.append_integer(stamp, 2000, 2)
         log.append_double(volts, 3.0, 2)
         log.finish(replayed, 3)
+        log.set_metadata(volts, '{"unit":"amps"}', 3)
         log.append_integer(stamp, 3000, 3)
+        log.append_double(volts, 4.0, 3)
+        log.append_integer(stamp, 4000, 4)
 
     path = _writeLog(tmp_path / "records.wpilog", "PyKit", build)
     with open(path, "ab") as file:
@@ -383,8 +446,68 @@ def test_reader_records(tmp_path: Path) -> None:
     assert reader.updateTable(table)
     second = table.getAll()["/Volts"]
     assert (table.getTimestamp(), second.value, second.unit) == (2000, 3.0, None)
-    assert not reader.updateTable(table)
-    assert table.getTimestamp() == 3000
+    assert reader.updateTable(table)
+    third = table.getAll()["/Volts"]
+    assert (table.getTimestamp(), third.value, third.unit) == (3000, 4.0, "amps")
+    assert reader.updateTable(table) is False
+    assert table.getTimestamp() == 4000
+
+
+def test_reader_keeps_types_and_units(tmp_path: Path) -> None:
+    """The reader keeps a type as AdvantageKit's does: each raw type but raw, and json, which it
+    reads as a string; and a float's unit."""
+
+    def build(log: DataLogWriter) -> None:
+        stamp = log.start("/Timestamp", "int64", '{"unit":"nanoseconds"}', 1)
+        entries = {
+            name: log.start(f"/{name}", typeStr, metadata, 1)
+            for name, typeStr, metadata in (
+                ("Json", "json", ""),
+                ("Pack", "msgpack", ""),
+                ("Pose", "struct:Pose2d", ""),
+                ("Raw", "raw", ""),
+                ("Text", "string", ""),
+                ("Angle", "float", '{"unit":"radians"}'),
+            )
+        }
+        log.append_integer(stamp, 1000, 1)
+        log.append_string(entries["Json"], "{}", 1)
+        log.append_raw(entries["Pack"], b"\x80", 1)
+        log.append_raw(entries["Pose"], bytes(24), 1)
+        log.append_raw(entries["Raw"], b"\x01", 1)
+        log.append_string(entries["Text"], "a", 1)
+        log.append_float(entries["Angle"], 0.5, 1)
+        log.append_integer(stamp, 2000, 2)
+
+    reader = WPILOGReader(_writeLog(tmp_path / "types.wpilog", "PyKit", build))
+    reader.start()
+    table = LogTable(0)
+    assert reader.updateTable(table)
+    assert {
+        k: (v.log_type, v.custom_type, v.unit) for k, v in table.getAll().items()
+    } == {
+        "/Json": (Type.String, "json", None),
+        "/Pack": (Type.Raw, "msgpack", None),
+        "/Pose": (Type.Raw, "struct:Pose2d", None),
+        "/Raw": (Type.Raw, "", None),
+        "/Text": (Type.String, "", None),
+        "/Angle": (Type.Float, "", "radians"),
+    }
+
+
+@pytest.mark.parametrize(
+    ("metadata", "unit"),
+    [
+        ('{"unit":"volts","source":"PyKit"}', "volts"),
+        ('{"unit":"a","unit":"b"}', "a"),
+        ('{"unit":"volts', None),
+        ('{"source":"PyKit"}', None),
+    ],
+)
+def test_reader_parses_units(metadata: str, unit: str | None) -> None:
+    """A unit is the text after the first "unit":" up to the next quote, as AdvantageKit's reader
+    finds it, or none."""
+    assert wpilogreader._parseUnit(metadata) == unit  # pylint: disable=protected-access
 
 
 def test_writer_cannot_make_its_folder(
@@ -436,6 +559,137 @@ def test_writer_with_no_temporary_folder(
     writer.start()
     writer.end()
     assert not missing.exists()
+
+
+@pytest.mark.parametrize(
+    ("filename", "path", "simulated", "folder", "name"),
+    [
+        (None, None, True, "pyLogs", None),
+        (None, None, False, "/U/logs", None),
+        ("a/b.wpilog", None, True, "a", "b.wpilog"),
+        (None, "p", False, "p", None),
+        ("a/b.wpilog", "p", True, "p/a", "b.wpilog"),
+    ],
+)
+def test_writer_folder_and_name(
+    monkeypatch: pytest.MonkeyPatch,
+    filename: str | None,
+    path: str | None,
+    simulated: bool,
+    folder: str,
+    name: str | None,
+) -> None:
+    """A writer's folder is its path joined to its filename's folder, either given or neither, or
+    the simulation's or the robot's folder; its name is its filename's, or one of four random
+    16-bit numbers in hex, from 0 to 0xFFFF, which is renamed later."""
+    if not simulated:
+        monkeypatch.setattr(wpilogwriter, "RobotBase", _Robot)
+    for end, digits in ((0, "0000"), (1, "ffff")):
+        monkeypatch.setattr(random, "randint", lambda a, b, e=end: (a, b)[e])
+        writer = WPILOGWriter(filename, path)
+        assert writer.folder == os.path.abspath(folder)
+        assert writer.filename == (name or f"pykit_{digits * 4}.wpilog")
+        assert writer.autoRename == (filename is None)
+
+
+@pytest.mark.usefixtures("logger")
+@pytest.mark.parametrize("replay", [False, True])
+def test_writer_messages_and_advantagescope(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    replay: bool,
+) -> None:
+    """The writer says where it logs, that it overwrites a file and that it shuts down; in a
+    replay in simulation it sends its log's path to AdvantageScope through the temporary
+    folder's ascope-log-path.txt, as AdvantageKit's does, and otherwise sends nothing. The
+    timestamp entry starts when the log opens, as a start time of 0 asks DataLog for, as
+    AdvantageKit's does."""
+    temporary = tmp_path / "temporary"
+    temporary.mkdir()
+    monkeypatch.setattr(wpilogwriter, "gettempdir", lambda: str(temporary))
+    monkeypatch.chdir(tmp_path)
+    if replay:
+        Logger.setReplaySource(_Replay(1))
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs" / "a.wpilog").write_bytes(b"old")
+    writer = WPILOGWriter("a.wpilog", "logs")
+    writer.start()
+    writer.end()
+    full = str(tmp_path / "logs" / "a.wpilog")
+    sent = temporary / "ascope-log-path.txt"
+    assert capsys.readouterr().out == (
+        f"[WPILogWriter] Creating WPILOG file at {full}\n"
+        "[WPILogWriter] File exists, overwriting\n"
+        "[WPILogWriter] Shutting down\n"
+        + (f"Sending {full} to AScope\n" if replay else "")
+    )
+    assert (sent.read_text(encoding="utf-8") if sent.exists() else None) == (
+        full if replay else None
+    )
+    starts = [
+        (record.get_start_data().name, record.get_timestamp())
+        for record in DataLogReader(full)
+        if record.is_start()
+    ]
+    assert starts[0][0] == "/Timestamp" and starts[0][1] > 1
+
+
+@pytest.mark.usefixtures("logger")
+def test_writer_units_and_entry_starts(tmp_path: Path) -> None:
+    """An entry starts at its first table's time, and its unit is written again only when it
+    changes."""
+    path = tmp_path / "units.wpilog"
+    writer = WPILOGWriter(str(path))
+    writer.start()
+    for timestamp, value, unit in (
+        (2_000_000, 1.0, "volts"),
+        (3_000_000, 2.0, "amps"),
+        (4_000_000, 3.0, "amps"),
+    ):
+        table = LogTable(timestamp)
+        table.put("V", value, unit=unit)
+        writer.putTable(table)
+    writer.end()
+    entry = -1
+    start = None
+    values: list[int] = []
+    metadata: list[str] = []
+    for record in DataLogReader(str(path)):
+        if record.is_start() and record.get_start_data().name == "/V":
+            entry = record.get_start_data().entry
+            start = record.get_timestamp()
+        elif record.is_set_metadata() and record.get_set_metadata_data().entry == entry:
+            metadata.append(record.get_set_metadata_data().metadata)
+        elif not record.is_control() and record.get_entry() == entry:
+            values.append(record.get_timestamp())
+    assert start == values[0]
+    assert metadata == ['{"source":"PyKit","unit":"amps"}']
+
+
+@pytest.mark.usefixtures("logger")
+def test_alerts_newest_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A group's active alerts are logged newest first, and the group named nothing under
+    Alerts, as AdvantageKit's are."""
+    monkeypatch.setattr(AlertLogger, "knownGroups", set())
+    paused = wpilib.simulation.is_timing_paused()
+    wpilib.simulation.pause_timing()
+    try:
+        first = wpiutil.Alert("Order", "first", "a", wpiutil.Alert.Level.MEDIUM)
+        first.set(True)
+        wpilib.simulation.step_timing(0.1)
+        second = wpiutil.Alert("Order", "second", "b", wpiutil.Alert.Level.MEDIUM)
+        second.set(True)
+        unnamed = wpiutil.Alert("", "unnamed", "c", wpiutil.Alert.Level.LOW)
+        unnamed.set(True)
+        table = LogTable(0)
+        AlertLogger.periodic(table)
+        assert table.get("AlertGroups/Order/warnings", []) == ["b", "a"]
+        assert table.get("Alerts/infos", []) == ["c"]
+        del first, second, unnamed
+    finally:
+        if not paused:
+            wpilib.simulation.resume_timing()
 
 
 class _Clock:
@@ -580,6 +834,155 @@ def test_driver_station_detached() -> None:
         wpiutil.sync.destroy_event(event)
 
 
+def _driverStation() -> dict[str, Any]:
+    """What WPILib's simulated Driver Station holds, for joystick 0."""
+    sim = hal.simulation
+    match = hal.MatchInfo()
+    sim.get_match_info(match)
+    gameData = hal.GameData()
+    sim.get_game_data(gameData)
+    descriptor = hal.JoystickDescriptor()
+    sim.get_joystick_descriptor(0, descriptor)
+    buttons = hal.JoystickButtons()
+    sim.get_joystick_buttons(0, buttons)
+    touchpads = hal.JoystickTouchpads()
+    sim.get_joystick_touchpads(0, touchpads)
+    pads = bytes(touchpads.touchpads.cast("B"))
+    return {
+        "station": int(sim.get_driver_station_alliance_station_id()),
+        "event": bytes(match.event_name).split(b"\0")[0],
+        "gameData": bytes(gameData.game_data).split(b"\0")[0],
+        "match": (match.match_number, match.replay_number, int(match.match_type)),
+        "time": sim.get_driver_station_match_time(),
+        "enabled": sim.get_driver_station_enabled(),
+        "mode": int(sim.get_driver_station_robot_mode()),
+        "opMode": sim.get_driver_station_opmode(),
+        "eStop": sim.get_driver_station_e_stop(),
+        "fms": sim.get_driver_station_fms_attached(),
+        "ds": sim.get_driver_station_ds_attached(),
+        "joystick": (
+            bytes(descriptor.name).split(b"\0")[0],
+            descriptor.gamepad_type,
+            descriptor.is_gamepad,
+            descriptor.supported_outputs,
+        ),
+        "buttons": (buttons.available, buttons.buttons),
+        "available": sim.get_joystick_availables(0),
+        "touchpads": [
+            loggableds._TOUCHPAD.unpack_from(  # pylint: disable=protected-access
+                pads, t * loggableds._TOUCHPAD.size  # pylint: disable=protected-access
+            )
+            for t in range(touchpads.count)
+        ],
+    }
+
+
+def test_driver_station_replay_defaults(logger: None) -> None:
+    """A replayed log missing each Driver Station key gives WPILib AdvantageKit's defaults; one
+    with a touchpad and no finger count gives it no fingers, and one with a finger count and no
+    fingers gives each finger up at (0, 0)."""
+    del logger
+    sim = DriverStationSim
+    sim.set_alliance_station_id(hal.AllianceStationID.RED_2)
+    sim.set_event_name("Event")
+    sim.set_game_data("Data")
+    sim.set_match_number(5)
+    sim.set_replay_number(2)
+    sim.set_match_type(wpilib.MatchType.QUALIFICATION)
+    sim.set_match_time(30.0)
+    sim.set_enabled(True)
+    sim.set_robot_mode(hal.RobotMode.TELEOPERATED)
+    sim.set_opmode(3)
+    sim.set_e_stop(True)
+    sim.set_fms_attached(True)
+    sim.set_ds_attached(True)
+    sim.set_joystick_name(0, "pad")
+    sim.set_joystick_gamepad_type(0, 2)
+    sim.set_joystick_is_gamepad(0, True)
+    sim.set_joystick_supported_outputs(0, 5)
+    sim.set_joystick_buttons_available(0, 7)
+    hal.simulation.set_joystick_buttons_value(0, 5)
+    sim.set_joystick_povs_available(0, 1)
+    sim.set_joystick_axes_available(0, 3)
+    loggableds._setTouchpadCounts(0, [1])  # pylint: disable=protected-access
+    hal.simulation.set_joystick_touchpad_finger(0, 0, 0, True, 0.5, 0.25)
+    LoggedDriverStation.loadFromTable(LogTable(0))
+    assert _driverStation() == {
+        "station": int(hal.AllianceStationID.UNKNOWN),
+        "event": b"",
+        "gameData": b"",
+        "match": (0, 0, int(wpilib.MatchType.NONE)),
+        "time": -1.0,
+        "enabled": False,
+        "mode": int(hal.RobotMode.UNKNOWN),
+        "opMode": 0,
+        "eStop": False,
+        "fms": False,
+        "ds": False,
+        "joystick": (b"", 0, False, 0),
+        "buttons": (0, 0),
+        "available": (0, 0, 0),
+        "touchpads": [],
+    }
+
+    table = LogTable(0)
+    table.put("Joystick0/TouchpadCount", 1)
+    LoggedDriverStation.loadFromTable(table)
+    assert _driverStation()["touchpads"][0][0] == 0
+    hal.simulation.set_joystick_touchpad_finger(0, 0, 0, True, 0.5, 0.25)
+    table.put("Joystick0/Touchpad/0/FingerCount", 1)
+    LoggedDriverStation.loadFromTable(table)
+    assert _driverStation()["touchpads"][0][:4] == (1, False, 0.0, 0.0)
+
+
+@pytest.mark.parametrize(
+    ("logged", "station", "matchType"),
+    [
+        (2, hal.AllianceStationID.RED_2, 2),
+        (4, hal.AllianceStationID.BLUE_1, 3),
+        (0, hal.AllianceStationID.UNKNOWN, 0),
+        (7, hal.AllianceStationID.UNKNOWN, 4),
+    ],
+)
+def test_driver_station_station_and_match_type(
+    logger: None, logged: int, station: hal.AllianceStationID, matchType: int
+) -> None:
+    """An alliance station is logged as AdvantageKit logs it, 1 to 3 red and 4 to 6 blue, and
+    replayed so; a number AdvantageKit does not know, of a station or a match type, replays as
+    unknown or none, as there. A replayed Driver Station that was attached is attached.
+    """
+    del logger
+    table = LogTable(0)
+    table.put("AllianceStation", logged)
+    table.put("MatchType", matchType)
+    table.put("DSAttached", True)
+    LoggedDriverStation.loadFromTable(table)
+    assert int(hal.simulation.get_driver_station_alliance_station_id()) == int(station)
+    assert hal.simulation.get_driver_station_ds_attached()
+    wpilib.DriverStationBackend.refresh_data()
+    saved = LogTable(0)
+    LoggedDriverStation.saveToTable(saved)
+    assert saved.get("AllianceStation", -1) == (logged if logged <= 6 else 0)
+    assert saved.get("MatchType", -1) == (matchType if matchType <= 3 else 0)
+
+
+@pytest.mark.parametrize(
+    ("platform", "name"),
+    [
+        ("darwin", "libwpiHal.dylib"),
+        ("win32", "wpiHal.dll"),
+        ("linux", "libwpiHal.so"),
+    ],
+)
+def test_hal_library(monkeypatch: pytest.MonkeyPatch, platform: str, name: str) -> None:
+    """The HAL's library is found by its name on each platform, in RobotPy's native.wpihal."""
+    monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setattr(ctypes, "CDLL", lambda path: path)
+    assert loggableds._halLibrary() == str(  # pylint: disable=protected-access
+        Path(native.wpihal.__path__[0]) / "lib" / name
+    )
+
+
 def test_count_all_bits() -> None:
     """A mask of all 64 bits counts 64, as AdvantageKit counts it."""
     assert loggableds._count(-1) == 64  # pylint: disable=protected-access
@@ -594,17 +997,25 @@ def test_system_stats_clients(monkeypatch: pytest.MonkeyPatch) -> None:
         "NetworkTableInstance",
         type("_NT", (), {"get_default": lambda: server}),
     )
-    server.start_server("", "127.0.0.1", "", 5811)
+    # A port of the system's choosing, since mutmut's workers run this test at once
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    server.start_server("", "127.0.0.1", "", port)
     client = NetworkTableInstance.create()
     try:
-        client.set_server("127.0.0.1", 5811)
+        client.set_server("127.0.0.1", port)
         client.start_client("unit")
         _waitFor(lambda: len(server.get_connections()) == 1)
         (connection,) = server.get_connections()
+        monkeypatch.setattr(
+            loggablesystemstats.wpiutil, "get_system_time", lambda: 1_234_567_999
+        )
         table = LogTable(0)
-        LoggedSystemStats._saveNTClients(table)  # pylint: disable=protected-access
+        LoggedSystemStats.saveToTable(table)
         values = {k: v.value for k, v in table.getAll().items()}
-        prefix = f"/{connection.remote_id}/"
+        assert values["/EpochTime"] == 1234567.0
+        prefix = f"/NTClients/{connection.remote_id}/"
         assert values[prefix + "Connected"] is True
         assert values[prefix + "IPAddress"] == "127.0.0.1"
         assert values[prefix + "RemotePort"] == connection.remote_port
@@ -616,7 +1027,7 @@ def test_system_stats_clients(monkeypatch: pytest.MonkeyPatch) -> None:
         table = LogTable(0)
         LoggedSystemStats._saveNTClients(table)  # pylint: disable=protected-access
         assert {k: v.value for k, v in table.getAll().items()} == {
-            prefix + "Connected": False
+            f"/{connection.remote_id}/Connected": False
         }
     finally:
         NetworkTableInstance.destroy(client)
@@ -744,9 +1155,52 @@ def test_autolog_nested_and_unreadable(capsys: pytest.CaptureFixture[str]) -> No
     assert "Failed to read of type <class 'complex'>" in out
 
 
+def _inputsClass() -> Any:
+    """A class with an input of each type @autolog reads back, decorated when called, after
+    mutmut sets its mutant, rather than at import."""
+
+    @autolog
+    @dataclass
+    class Inputs:
+        flag: bool = False
+        count: int = 1
+        number: float = 1.5
+        text: str = "a"
+        flags: list[bool] = field(default_factory=lambda: [False])
+        counts: list[int] = field(default_factory=lambda: [1])
+        numbers: list[float] = field(default_factory=lambda: [1.5])
+        texts: list[str] = field(default_factory=lambda: ["a"])
+        pose: Pose2d = field(default_factory=lambda: Pose2d(1.0, 2.0, Rotation2d(0.5)))
+        poses: list[Pose2d] = field(
+            default_factory=lambda: [Pose2d(3.0, 4.0, Rotation2d())]
+        )
+
+    return Inputs
+
+
+def test_autolog_reads_each_type_and_keeps_what_is_missing() -> None:
+    """Replayed, an input takes each logged value, an empty list of structs among them, and keeps
+    its value for a key the log does not have, as AdvantageKit's generated fromLog does.
+    """
+    _Inputs = _inputsClass()  # pylint: disable=invalid-name
+    kept = _Inputs()
+    kept.fromLog(LogTable(0), "In")  # pylint: disable=no-member
+    assert kept == _Inputs()
+    logged = _Inputs(
+        True, 2, -0.5, "b", [True, True], [2, 3], [-0.5], ["b", "c"], Pose2d(), []
+    )
+    # Each list first logged with an element, as PyKit takes an empty list's type from the key
+    table = LogTable(0)
+    _Inputs().toLog(table, "In")  # pylint: disable=no-member
+    logged.toLog(table, "In")  # pylint: disable=no-member
+    read = _Inputs()
+    read.fromLog(table, "In")  # pylint: disable=no-member
+    assert read == logged
+
+
 def test_autolog_output_members(monkeypatch: pytest.MonkeyPatch) -> None:
-    """autolog_output logs a cached property, a type given to it, and an object holding itself
-    once."""
+    """autolog_output logs a cached property, a type given to it, a list of structs, an empty
+    list, an object holding itself once, and each root after one given twice."""
     monkeypatch.setattr(AutoLogOutputManager, "logged_members", {})
 
     @autologgable_output
@@ -754,21 +1208,58 @@ def test_autolog_output_members(monkeypatch: pytest.MonkeyPatch) -> None:
         def __init__(self) -> None:
             self.me = self
 
-        @autolog_output("Unit/Count", log_type=Type.Double)
-        def count(self) -> float:
-            return 3.0
+        @autolog_output(
+            "Unit/Count", log_type=Type.Double, custom_type="length", unit="meters"
+        )
+        def count(self) -> int:
+            return 3
 
-        @autolog_output("Unit/Name")  # type: ignore[prop-decorator]
+        @autolog_output("Unit/Poses")
+        def poses(self) -> list[Pose2d]:
+            return [Pose2d(1.0, 2.0, Rotation2d())]
+
+        @autolog_output("Unit/None")
+        def none(self) -> list[int]:
+            return []
+
+        @autolog_output(  # type: ignore[prop-decorator]
+            "Unit/Name", log_type=Type.Raw, custom_type="json"
+        )
         @cached_property
         def name(self) -> str:
             return "a"
 
+        @autolog_output("Unit/Plain")  # type: ignore[prop-decorator]
+        @cached_property
+        def plain(self) -> str:
+            return "b"
+
+    @autologgable_output
+    class Other:
+        @autolog_output("Unit/Other")
+        def other(self) -> int:
+            return 4
+
     table = LogTable(0)
-    AutoLogOutputManager.publish_all(table, [Outputs()])
-    values = {k: (v.log_type, v.value) for k, v in table.getAll().items()}
+    outputs = Outputs()
+    AutoLogOutputManager.publish_all(table, [outputs, outputs, Other()])
+    values = {
+        k: (v.log_type, v.value, v.custom_type, v.unit)
+        for k, v in table.getAll().items()
+        if not k.startswith("/.schema/")
+    }
     assert values == {
-        "/Unit/Count": (Type.Double, 3.0),
-        "/Unit/Name": (Type.String, "a"),
+        "/Unit/Count": (Type.Double, 3, "length", "meters"),
+        "/Unit/Poses": (
+            Type.Raw,
+            wpistruct.pack_array([Pose2d(1.0, 2.0, Rotation2d())]),
+            "struct:Pose2d[]",
+            None,
+        ),
+        "/Unit/None": (Type.IntegerArray, [], "", None),
+        "/Unit/Other": (Type.Integer, 4, "", None),
+        "/Unit/Name": (Type.Raw, "a", "json", None),
+        "/Unit/Plain": (Type.String, "b", "", None),
     }
 
 

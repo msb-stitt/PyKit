@@ -2,3 +2,105 @@
 # test or probe has been found to part from the original: each reason says which.
 # tools/check_mutants.py reads it. Each line is a mutant's name, as mutmut gives it, a colon, and
 # the reason.
+pykit.autolog.x_autolog__mutmut_105: a missing key gives None in place of the field's value, and fromLog keeps the field's value for None
+pykit.autolog.x_autolog__mutmut_111: a missing key gives None in place of the field's value, and fromLog keeps the field's value for None
+pykit.autolog.x_autolog__mutmut_117: a missing key gives None in place of the field's value, and fromLog keeps the field's value for None
+pykit.autolog.x_autolog__mutmut_56: a missing key gives None in place of the field's value, and fromLog keeps the field's value for None
+pykit.autolog.x_autolog__mutmut_62: a missing key gives None in place of the field's value, and fromLog keeps the field's value for None
+pykit.autolog.x_autolog__mutmut_68: a missing key gives None in place of the field's value, and fromLog keeps the field's value for None
+pykit.autolog.x_autolog__mutmut_74: a missing key gives None in place of the field's value, and fromLog keeps the field's value for None
+pykit.autolog.x_autolog__mutmut_99: a missing key gives None in place of the field's value, and fromLog keeps the field's value for None
+pykit.autolog.x_autolog_output__mutmut_20: typing.cast does nothing at run time
+pykit.autolog.x_autolog_output__mutmut_24: autologgable_output reads a missing is_method as False, the value given
+pykit.autolog.x_autolog_output__mutmut_25: autologgable_output reads a missing is_method as False, the value given
+pykit.autolog.x_autolog_output__mutmut_4: typing.cast does nothing at run time
+pykit.autolog.x_autologgable_output__mutmut_31: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_33: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_36: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_37: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_44: typing.cast does nothing at run time
+pykit.autolog.x_autologgable_output__mutmut_49: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_51: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_54: typing.cast does nothing at run time
+pykit.autolog.x_autologgable_output__mutmut_59: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_61: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_64: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_65: typing.cast does nothing at run time
+pykit.autolog.x_autologgable_output__mutmut_70: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_72: autolog_output puts each key in the info it reads
+pykit.autolog.x_autologgable_output__mutmut_75: autolog_output puts each key in the info it reads
+pykit.autolog.xǁAutoLogOutputManagerǁpublish__mutmut_23: publish sets the value again before reading it
+pykit.autolog.xǁAutoLogOutputManagerǁregister_member__mutmut_1: autologgable_output passes each argument
+pykit.autolog.xǁAutoLogOutputManagerǁregister_member__mutmut_2: autologgable_output passes each argument
+pykit.inputs.loggableds.x__setTouchpadCounts__mutmut_7: the HAL reads only as many counts as it is told
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_106: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_115: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_124: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_131: the binding reads None as False, and a Driver Station logged as attached is attached again by notify_new_data
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_164: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_56: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_75: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_7: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_88: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁloadFromTable__mutmut_94: a missing key's default of None or XXXX reads as the original's: False to the binding, or unknown or none to the lookup
+pykit.inputs.loggableds.xǁLoggedDriverStationǁsaveToTable__mutmut_253: bytes() copies the buffer's bytes whatever its format
+pykit.inputs.loggableds.xǁLoggedDriverStationǁsaveToTable__mutmut_271: a touchpad holds two fingers, so the slice ends at the struct's last value either way
+pykit.inputs.loggableds.xǁLoggedDriverStationǁsaveToTable__mutmut_7: WPILib gives the alliance and the location both or neither
+pykit.loggedrobot.xǁLoggedRobotǁend_competition__mutmut_2: destroying notifier 0, which the HAL never gives, does nothing
+pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_14: differs only in real time: under stepped time each cycle's alarm is set for after now, and an alarm a nanosecond later or an interval of 1 ns is not seen
+pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_17: differs only in real time: under stepped time each cycle's alarm is set for after now, and an alarm a nanosecond later or an interval of 1 ns is not seen
+pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_29: differs only in real time: under stepped time each cycle's alarm is set for after now, and an alarm a nanosecond later or an interval of 1 ns is not seen
+pykit.logger.xǁLoggerǁend__mutmut_11: _console_wrapped is read only as true or false
+pykit.logger.xǁLoggerǁend__mutmut_13: the streams are read only while the console is wrapped, and start sets each before it wraps it
+pykit.logger.xǁLoggerǁend__mutmut_14: the streams are read only while the console is wrapped, and start sets each before it wraps it
+pykit.logger.xǁLoggerǁend__mutmut_15: the streams are read only while the console is wrapped, and start sets each before it wraps it
+pykit.logger.xǁLoggerǁend__mutmut_16: the streams are read only while the console is wrapped, and start sets each before it wraps it
+pykit.logger.xǁLoggerǁend__mutmut_1: running is read only as true or false
+pykit.logreplaysource.xǁLogReplaySourceǁstart__mutmut_1: unreachable: each replay source overrides LogReplaySource's methods
+pykit.logreplaysource.xǁLogReplaySourceǁstart__mutmut_2: unreachable: each replay source overrides LogReplaySource's methods
+pykit.logreplaysource.xǁLogReplaySourceǁstart__mutmut_3: unreachable: each replay source overrides LogReplaySource's methods
+pykit.logreplaysource.xǁLogReplaySourceǁupdateTable__mutmut_1: unreachable: each replay source overrides LogReplaySource's methods
+pykit.logreplaysource.xǁLogReplaySourceǁupdateTable__mutmut_2: unreachable: each replay source overrides LogReplaySource's methods
+pykit.logreplaysource.xǁLogReplaySourceǁupdateTable__mutmut_3: unreachable: each replay source overrides LogReplaySource's methods
+pykit.logtable.xǁLogTableǁ__init____mutmut_5: nothing reads a table's depth
+pykit.logtable.xǁLogTableǁgetAll__mutmut_1: each caller passes a root table, whose prefix each key starts with
+pykit.logtable.xǁLogTableǁgetBooleanArray__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetBoolean__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetDoubleArray__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetDouble__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetFloatArray__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetFloat__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetIntegerArray__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetInteger__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetRaw__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetStringArray__mutmut_6: typing.cast does nothing at run time
+pykit.logtable.xǁLogTableǁgetString__mutmut_6: typing.cast does nothing at run time
+pykit.logvalue.x__bits__mutmut_14: Python 3.14 and later pack a float as a complex one, whose real part keeps its bits, so the comparison by bits is the same
+pykit.logvalue.x__bits__mutmut_21: Python 3.14 and later pack a double as a complex one, whose real part keeps its bits, so the comparison by bits is the same
+pykit.logvalue.x__bits__mutmut_28: Python 3.14 and later pack a float as a complex one, whose real part keeps its bits, so the comparison by bits is the same
+pykit.logvalue.x__bits__mutmut_7: Python 3.14 and later pack a double as a complex one, whose real part keeps its bits, so the comparison by bits is the same
+pykit.logvalue.xǁLogValueǁwithType__mutmut_7: withType sets the value it makes again
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁ__init____mutmut_2: updateTable reads the records only after start sets them
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁstart__mutmut_6: updateTable returns before reading the records of an invalid log
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁupdateTable__mutmut_106: the reader keeps a custom type only for raw types and json, so these types' is the empty string withType defaults to
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁupdateTable__mutmut_116: the reader keeps a custom type only for raw types and json, so these types' is the empty string withType defaults to
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁupdateTable__mutmut_162: the reader keeps a custom type only for raw types and json, so these types' is the empty string withType defaults to
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁupdateTable__mutmut_172: the reader keeps a custom type only for raw types and json, so these types' is the empty string withType defaults to
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁupdateTable__mutmut_182: the reader keeps a custom type only for raw types and json, so these types' is the empty string withType defaults to
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁupdateTable__mutmut_192: the reader keeps a custom type only for raw types and json, so these types' is the empty string withType defaults to
+pykit.wpilog.wpilogreader.xǁWPILOGReaderǁupdateTable__mutmut_202: the reader keeps a custom type only for raw types and json, so these types' is the empty string withType defaults to
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁ_rename__mutmut_13: None reads as False, and a match type of None, as one of 0, has no letter
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁ_rename__mutmut_39: None reads as False, and a match type of None, as one of 0, has no letter
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁ_rename__mutmut_5: None reads as False, and a match type of None, as one of 0, has no letter
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁ_rename__mutmut_70: None reads as False, and a match type of None, as one of 0, has no letter
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁend__mutmut_22: Python 3.15 runs in UTF-8 mode, and UTF-8 is utf-8
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁend__mutmut_25: Python 3.15 runs in UTF-8 mode, so the default encoding is utf-8
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁend__mutmut_29: Python 3.15 runs in UTF-8 mode, and UTF-8 is utf-8
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁputTable__mutmut_14: appendData is read only as true or false
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁputTable__mutmut_36: the type-change branch is unreachable, and entryTypes is read only there: two values of different types are not equal, and LogTable refuses a key's second type
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁputTable__mutmut_45: the type-change branch is unreachable, and entryTypes is read only there: two values of different types are not equal, and LogTable refuses a key's second type
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁputTable__mutmut_46: the type-change branch is unreachable, and entryTypes is read only there: two values of different types are not equal, and LogTable refuses a key's second type
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁputTable__mutmut_47: the type-change branch is unreachable, and entryTypes is read only there: two values of different types are not equal, and LogTable refuses a key's second type
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁstart__mutmut_33: DataLog's start time defaults to 0, the value given
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁstart__mutmut_44: the last table's timestamp is never read
+pykit.wpilog.wpilogwriter.xǁWPILOGWriterǁstart__mutmut_45: the last table's timestamp is never read

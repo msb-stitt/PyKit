@@ -90,10 +90,13 @@ class WPILOGReader(LogReplaySource):
                     startData = record.get_start_data()
                     self.entryIds[startData.entry] = startData.name
                     typeStr = startData.type
-                    self.entryTypes[startData.entry] = (
-                        LogValue.LoggableType.fromWPILOGType(typeStr)
-                    )
-                    if typeStr.startswith("struct:") or typeStr == "structschema":
+                    entryType = LogValue.LoggableType.fromWPILOGType(typeStr)
+                    self.entryTypes[startData.entry] = entryType
+                    # A type kept as AdvantageKit's reader keeps it: each raw type but raw itself,
+                    # and json
+                    if (
+                        entryType == LogValue.LoggableType.Raw and typeStr != "raw"
+                    ) or typeStr == "json":
                         self.entryCustomTypes[startData.entry] = typeStr
                     unit = _parseUnit(startData.metadata)
                     if unit is not None:

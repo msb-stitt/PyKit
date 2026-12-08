@@ -126,16 +126,17 @@ class LoggedDriverStation:
 
         :param table: The `LogTable` from which to load the Driver Station data.
         """
+        # A number AdvantageKit's replay does not know is unknown, as it is there
         DriverStationSim.set_alliance_station_id(
-            AllianceStationID(
-                table.get("AllianceStation", AllianceStationID.UNKNOWN.value)
-            )
+            _STATIONS.get(table.get("AllianceStation", 0), AllianceStationID.UNKNOWN)
         )
         DriverStationSim.set_event_name(table.get("EventName", ""))
         DriverStationSim.set_game_data(table.get("GameData", ""))
         DriverStationSim.set_match_number(table.get("MatchNumber", 0))
         DriverStationSim.set_replay_number(table.get("ReplayNumber", 0))
-        DriverStationSim.set_match_type(MatchType(table.get("MatchType", 0)))
+        DriverStationSim.set_match_type(
+            _MATCH_TYPES.get(table.get("MatchType", 0), MatchType.NONE)
+        )
         DriverStationSim.set_match_time(table.get("MatchTime", -1.0))
 
         DriverStationSim.set_enabled(table.get("Enabled", False))
@@ -224,6 +225,21 @@ def _halLibrary() -> ctypes.CDLL:
 
 
 _UINT64 = (1 << 64) - 1
+
+# The alliance stations and match types AdvantageKit's replay knows, by their logged numbers
+_STATIONS = {
+    1: AllianceStationID.RED_1,
+    2: AllianceStationID.RED_2,
+    3: AllianceStationID.RED_3,
+    4: AllianceStationID.BLUE_1,
+    5: AllianceStationID.BLUE_2,
+    6: AllianceStationID.BLUE_3,
+}
+_MATCH_TYPES = {
+    1: MatchType.PRACTICE,
+    2: MatchType.QUALIFICATION,
+    3: MatchType.ELIMINATION,
+}
 
 
 def _signed(mask: int) -> int:
