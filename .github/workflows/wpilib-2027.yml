@@ -29,6 +29,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - name: Install ninja
         run: apt-get update && apt-get install -y ninja-build
+      # The container's user does not own the checkout, and git, which lists the files pylint
+      # reads, refuses a repository it does not own
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Make the Python environment
         run: uv sync --python ${{ matrix.python }}
       - name: Cache Gradle's downloads
@@ -54,6 +58,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - name: Install ninja
         run: apt-get update && apt-get install -y ninja-build
+      # The container's user does not own the checkout, and git, which lists the files pylint
+      # reads, refuses a repository it does not own
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Make the Python environment
         run: uv sync --python 3.15
       - name: Cache Gradle's downloads
