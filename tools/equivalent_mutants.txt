@@ -51,6 +51,8 @@ pykit.loggedrobot.xǁLoggedRobotǁend_competition__mutmut_2: destroying notifier
 pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_14: differs only in real time: under stepped time each cycle's alarm is set for after now, and an alarm a nanosecond later or an interval of 1 ns is not seen
 pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_17: differs only in real time: under stepped time each cycle's alarm is set for after now, and an alarm a nanosecond later or an interval of 1 ns is not seen
 pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_29: differs only in real time: under stepped time each cycle's alarm is set for after now, and an alarm a nanosecond later or an interval of 1 ns is not seen
+pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_34: a return in place of the loop's break: the loop is the try's last statement, and its finally ends the Logger either way
+pykit.loggedrobot.xǁLoggedRobotǁstart_competition__mutmut_38: a return in place of the loop's break: the loop is the try's last statement, and its finally ends the Logger either way
 pykit.logger.xǁLoggerǁend__mutmut_11: _console_wrapped is read only as true or false
 pykit.logger.xǁLoggerǁend__mutmut_13: the streams are read only while the console is wrapped, and start sets each before it wraps it
 pykit.logger.xǁLoggerǁend__mutmut_14: the streams are read only while the console is wrapped, and start sets each before it wraps it
