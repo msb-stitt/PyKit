@@ -102,7 +102,7 @@ def run(scenario: dict[str, Any], log: str) -> dict[str, Any] | None:
     for key, value in scenario.get("metadata", {}).items():
         Logger.recordMetadata(key, value)
     robot = ROBOTS[scenario["robot"]](log, None)
-    thread = threading.Thread(target=robot.start_competition, daemon=True)
+    thread = threading.Thread(target=_compete, args=(robot,), daemon=True)
     thread.start()
     deadline = time.monotonic() + 10
     while not wpilib.simulation.get_program_started():
@@ -166,7 +166,7 @@ def replay(scenario: dict[str, Any], log: str, replayOf: str) -> None:
     wpilib.simulation.pause_timing()
     wpilib.simulation.restart_timing()
     robot = ROBOTS[scenario["robot"]](log, replayOf)
-    thread = threading.Thread(target=robot.start_competition, daemon=True)
+    thread = threading.Thread(target=_compete, args=(robot,), daemon=True)
     thread.start()
     thread.join(10)
     ended = not thread.is_alive()
@@ -175,6 +175,10 @@ def replay(scenario: dict[str, Any], log: str, replayOf: str) -> None:
         thread.join(10)
     _reset()
     assert ended, "the replay did not reach its log's end"
+
+
+# The exception each robot's loop raised, which a step fails on
+_robotErrors: list[BaseException] = []
 
 
 def _run(step: dict[str, Any]) -> None:
@@ -231,14 +235,16 @@ def _match(step: dict[str, Any]) -> None:
     )
     DriverStationSim.set_e_stop(step["eStop"])
     DriverStationSim.set_fms_attached(step["fmsAttached"])
+    DriverStationSim.set_opmode(step.get("opModeId", 0))
 
 
 def _touchpad(step: dict[str, Any]) -> None:
-    """Sets joystick 0's name, type and touchpads: their count, each one's fingers, and each
-    finger."""
+    """Sets joystick 0's name, type, outputs and touchpads: their count, each one's fingers, and
+    each finger."""
     DriverStationSim.set_joystick_name(0, step["name"])
     DriverStationSim.set_joystick_gamepad_type(0, step["type"])
     DriverStationSim.set_joystick_is_gamepad(0, step["isGamepad"])
+    DriverStationSim.set_joystick_supported_outputs(0, step.get("supportedOutputs", 0))
     # RobotPy's binding passes one finger count, from which the HAL reads one for each touchpad
     counts = (ctypes.c_uint8 * step["count"])(*[step["fingers"]] * step["count"])
     _halLibrary().HALSIM_SetJoystickTouchpadCounts(
@@ -257,12 +263,25 @@ def _powerDistribution(step: dict[str, Any]) -> None:
         sim.set_current(channel, current)
 
 
+def _compete(robot: Any) -> None:
+    """Runs robot's loop, and if it raises, keeps the exception for the steps to fail on and ends
+    the loop, whose notifier step_timing would otherwise wait on for ever."""
+    try:
+        robot.start_competition()
+    except BaseException as error:
+        _robotErrors.append(error)
+        robot.end_competition()
+        raise
+
+
 def _awaitCycleEnd() -> None:
     """Waits until the robot's loop has set its notifier's alarm for a time after now, which it
     does when a cycle ends. The loop watchdog has a notifier of its own, so the HAL's next timeout
     does not tell."""
     deadline = time.monotonic() + 10
     while True:
+        if _robotErrors:
+            raise AssertionError("the robot's loop raised") from _robotErrors[0]
         alarm = _robotAlarm()
         if alarm != NO_ALARM and alarm > RobotController.get_monotonic_time():
             return
@@ -283,7 +302,9 @@ def _robotAlarm() -> int:
 def _joystick(step: dict[str, Any]) -> None:
     """Sets joystick 0's axes, buttons and POV, and what it has of each."""
     DriverStationSim.set_joystick_axes_available(0, step["axesAvailable"])
-    DriverStationSim.set_joystick_buttons_available(0, step["buttonsAvailable"])
+    DriverStationSim.set_joystick_buttons_available(
+        0, step["buttonsAvailable"] & (1 << 64) - 1
+    )
     DriverStationSim.set_joystick_povs_available(0, step["povsAvailable"])
     for axis, value in step["axes"].items():
         DriverStationSim.set_joystick_axis(0, int(axis), value)
@@ -296,6 +317,7 @@ def _joystick(step: dict[str, Any]) -> None:
 def _reset() -> None:
     """Resets PyKit's Logger and WPILib's simulation, as a new robot program would start them;
     AdvantageKit's runner has a JVM for each scenario instead."""
+    _robotErrors.clear()
     Logger.replaySource = None
     Logger.running = False
     Logger.cycleCount = 0

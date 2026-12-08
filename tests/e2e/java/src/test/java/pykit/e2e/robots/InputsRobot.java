@@ -1,7 +1,9 @@
 package pykit.e2e.robots;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.stream.StreamSupport;
@@ -12,6 +14,8 @@ import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.wpilib.driverstation.TouchpadFinger;
+import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -91,6 +95,70 @@ public class InputsRobot extends LoggedRobot {
     Logger.recordOutput("Echo/Texts", inputs.texts);
     Logger.recordOutput("Echo/Pose", inputs.pose);
     Logger.recordOutput("Echo/Poses", inputs.poses);
+    recordDriverStation();
+  }
+
+  /** Records the Driver Station as WPILib gives it, so a replay shows what AdvantageKit gave it. */
+  private static void recordDriverStation() {
+    Logger.recordOutput("DS/Alliance", DriverStationBackend.getAlliance().map(Enum::name).orElse(""));
+    Logger.recordOutput("DS/Location", (long) DriverStationBackend.getLocation().orElse(0));
+    Logger.recordOutput("DS/EventName", DriverStationBackend.getEventName());
+    Logger.recordOutput("DS/GameData", DriverStationBackend.getGameData().orElse(""));
+    Logger.recordOutput("DS/MatchNumber", (long) DriverStationBackend.getMatchNumber());
+    Logger.recordOutput("DS/ReplayNumber", (long) DriverStationBackend.getReplayNumber());
+    Logger.recordOutput("DS/MatchType", DriverStationBackend.getMatchType().name());
+    Logger.recordOutput("DS/MatchTime", DriverStationBackend.getMatchTime());
+    Logger.recordOutput("DS/Enabled", DriverStationBackend.isEnabled());
+    Logger.recordOutput("DS/RobotMode", DriverStationBackend.getRobotMode().name());
+    Logger.recordOutput("DS/OpModeId", DriverStationBackend.getOpModeId());
+    Logger.recordOutput("DS/EStopped", DriverStationBackend.isEStopped());
+    Logger.recordOutput("DS/FMSAttached", DriverStationBackend.isFMSAttached());
+    Logger.recordOutput("DS/DSAttached", DriverStationBackend.isDSAttached());
+    for (int i = 0; i < DriverStationBackend.JOYSTICK_PORTS; i++) {
+      String prefix = "DS/Joystick" + i + "/";
+      int axes = DriverStationBackend.getStickAxesAvailable(i);
+      int povs = DriverStationBackend.getStickPOVsAvailable(i);
+      Logger.recordOutput(prefix + "Name", DriverStationBackend.getJoystickName(i));
+      Logger.recordOutput(prefix + "IsGamepad", DriverStationBackend.getJoystickIsGamepad(i));
+      Logger.recordOutput(
+          prefix + "GamepadType", (long) DriverStationBackend.getJoystickGamepadType(i));
+      Logger.recordOutput(
+          prefix + "SupportedOutputs", (long) DriverStationBackend.getJoystickSupportedOutputs(i));
+      Logger.recordOutput(
+          prefix + "ButtonsAvailable", DriverStationBackend.getStickButtonsAvailable(i));
+      Logger.recordOutput(prefix + "Buttons", DriverStationBackend.getStickButtons(i));
+      Logger.recordOutput(prefix + "AxesAvailable", (long) axes);
+      List<Double> axisValues = new ArrayList<>();
+      for (int j = 0; j < 16; j++) {
+        if ((axes >> j & 1) != 0) {
+          axisValues.add(DriverStationBackend.getStickAxis(i, j));
+        }
+      }
+      Logger.recordOutput(
+          prefix + "Axes",
+          axisValues.isEmpty()
+              ? new double[] {0.0}
+              : axisValues.stream().mapToDouble(Double::doubleValue).toArray());
+      Logger.recordOutput(prefix + "POVsAvailable", (long) povs);
+      List<String> povNames = new ArrayList<>();
+      for (int j = 0; j < 8; j++) {
+        if ((povs >> j & 1) != 0) {
+          povNames.add(DriverStationBackend.getStickPOV(i, j).name());
+        }
+      }
+      Logger.recordOutput(
+          prefix + "POVs", povNames.isEmpty() ? new String[] {""} : povNames.toArray(new String[0]));
+      for (int t = 0; t < 2; t++) {
+        for (int f = 0; f < 2; f++) {
+          if (DriverStationBackend.getStickTouchpadFingerAvailable(i, t, f)) {
+            TouchpadFinger finger = DriverStationBackend.getStickTouchpadFinger(i, t, f);
+            Logger.recordOutput(
+                prefix + "Touchpad" + t + "/Finger" + f,
+                new double[] {finger.down ? 1.0 : 0.0, finger.x, finger.y});
+          }
+        }
+      }
+    }
   }
 
   private void set(String field, JsonNode value) {

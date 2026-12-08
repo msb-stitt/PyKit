@@ -65,9 +65,12 @@ class LoggedDriverStation:
                 DriverStationBackend.get_joystick_supported_outputs(i),
             )
             joystickTable.put(
-                "ButtonsAvailable", DriverStationBackend.get_stick_buttons_available(i)
+                "ButtonsAvailable",
+                _signed(DriverStationBackend.get_stick_buttons_available(i)),
             )
-            joystickTable.put("ButtonValues", DriverStationBackend.get_stick_buttons(i))
+            joystickTable.put(
+                "ButtonValues", _signed(DriverStationBackend.get_stick_buttons(i))
+            )
 
             povs = hal.JoystickPOVs()
             hal.get_joystick_povs(i, povs)
@@ -157,11 +160,13 @@ class LoggedDriverStation:
                 i, joystickTable.get("SupportedOutputs", 0)
             )
 
-            buttonsAvailable = joystickTable.get("ButtonsAvailable", 0)
-            buttonValues = joystickTable.get("ButtonValues", 0)
-            DriverStationSim.set_joystick_buttons_available(i, buttonsAvailable)
-            for j in range(buttonsAvailable.bit_length()):
-                DriverStationSim.set_joystick_button(i, j, bool(buttonValues >> j & 1))
+            # The log holds each mask as a signed 64-bit integer, and the HAL takes it unsigned
+            DriverStationSim.set_joystick_buttons_available(
+                i, joystickTable.get("ButtonsAvailable", 0) & _UINT64
+            )
+            hal.simulation.set_joystick_buttons_value(
+                i, joystickTable.get("ButtonValues", 0) & _UINT64
+            )
 
             # Restore POV values
             DriverStationSim.set_joystick_povs_available(
@@ -216,6 +221,15 @@ def _halLibrary() -> ctypes.CDLL:
         sys.platform, "libwpiHal.so"
     )
     return ctypes.CDLL(str(Path(native.wpihal.__path__[0]) / "lib" / name))
+
+
+_UINT64 = (1 << 64) - 1
+
+
+def _signed(mask: int) -> int:
+    """A 64-bit mask as Java's long holds it, as AdvantageKit logs it; RobotPy gives it unsigned,
+    which a log's integer cannot hold past 63 bits."""
+    return mask - (1 << 64) if mask >> 63 else mask
 
 
 # HAL_JoystickTouchpad: its finger count, then two fingers, each down, x and y

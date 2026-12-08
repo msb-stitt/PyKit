@@ -142,7 +142,8 @@ def assert_replayed(
 ) -> None:
     """Fails unless each output the robot recorded under the replay's prefixes is recorded alike,
     record for record, by its replay, but for the log's last cycle, which AdvantageKit's replay
-    ends before; and changes, so that an output replayed as a constant fails. Numbers agree within
+    ends before; and that under each prefix some output changes, so that outputs replayed as
+    constants fail. Numbers agree within
     tolerance: exactly when a library replays its own log."""
     outputs = [
         "/RealOutputs/" + p.removeprefix("/ReplayOutputs/")
@@ -151,10 +152,14 @@ def assert_replayed(
     ]
     recorded = logtrace.decode(log, outputs)
     replayed = logtrace.decode(replay, ["/ReplayOutputs/"])
-    assert recorded
+    for prefix in outputs:
+        assert any(
+            len({json.dumps(value) for _, value in entry["records"]}) > 1
+            for name, entry in recorded.items()
+            if name.startswith(prefix)
+        ), prefix
     for name, entry in recorded.items():
         key = name.removeprefix("/RealOutputs/")
-        assert len({json.dumps(value) for _, value in entry["records"]}) > 1, key
         replays = replayed["/ReplayOutputs/" + key]["records"]
         assert len(replays) >= len(entry["records"]) - 1, key
         difference = first_difference(

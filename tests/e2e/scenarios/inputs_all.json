@@ -1,5 +1,5 @@
 {
- "about": "The inputs robot: each @AutoLog input type set and changed, its echo, an @AutoLogOutput method, alerts in the default group and another, AdvantageKit's own group left out, since PyKit raises no alert of its own, the match's data, a gamepad with touchpads, buttons, axes and a POV, a power distribution module, and the system stats both libraries read; replayed. Each library logs into a folder and names the log itself, the field management system detached before the last cycle. The system stats each library reads from another source in simulation are compared by type and unit alone. Written by hand.",
+ "about": "The inputs robot: each @AutoLog input type set and changed, its echo, an @AutoLogOutput method, alerts in the default group and another, AdvantageKit's own group left out, since PyKit raises no alert of its own, the match's data, a gamepad with touchpads, buttons, axes and a POV, a power distribution module, and the system stats both libraries read; replayed. Each library logs into a folder and names the log itself, the field management system detached before the last cycle. The system stats each library reads from another source in simulation are compared by type and unit alone. Written by hand. Each cycle the robot records the Driver Station as WPILib gives it, so its replay shows what each library gave WPILib. Later the gamepad has all 64 buttons, the last pressed.",
  "robot": "inputs",
  "compare": [
   "/DriverStation/",
@@ -17,7 +17,8 @@
   "/SystemStats/EpochTime",
   "/SystemStats/TeamNumber",
   "/SystemStats/Versions/WPILib",
-  "/SystemStats/NTClients/"
+  "/SystemStats/NTClients/",
+  "/RealOutputs/DS/"
  ],
  "typesOnly": [
   "/SystemStats/CPU/Temperature",
@@ -31,7 +32,8 @@
   "/PowerDistribution/",
   "/SystemStats/BatteryVoltage",
   "/ReplayOutputs/Echo/",
-  "/ReplayOutputs/Auto/"
+  "/ReplayOutputs/Auto/",
+  "/ReplayOutputs/DS/"
  ],
  "steps": [
   {
@@ -73,7 +75,8 @@
      0.5,
      0.125
     ]
-   ]
+   ],
+   "supportedOutputs": 5
   },
   {
    "op": "joystick",
@@ -298,6 +301,18 @@
    ]
   },
   {
+   "op": "joystick",
+   "axesAvailable": 7,
+   "buttonsAvailable": -1,
+   "povsAvailable": 1,
+   "axes": {},
+   "buttons": {
+    "63": true,
+    "1": true
+   },
+   "povs": {}
+  },
+  {
    "op": "match",
    "eventName": "MIWLT",
    "gameData": "B",
@@ -306,8 +321,9 @@
    "matchType": "QUALIFICATION",
    "matchTime": 100.0,
    "allianceStation": "BLUE_2",
-   "eStop": false,
-   "fmsAttached": true
+   "eStop": true,
+   "fmsAttached": true,
+   "opModeId": 3
   },
   {
    "op": "run",

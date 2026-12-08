@@ -13,7 +13,7 @@
     },
     "/DriverStation/EmergencyStop" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, false ] ],
+      "records" : [ [ 0, false ], [ 220000000, true ], [ 320000000, false ] ],
       "type" : "boolean"
     },
     "/DriverStation/Enabled" : {
@@ -53,12 +53,12 @@
     },
     "/DriverStation/Joystick0/ButtonValues" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 5 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ], [ 220000000, -9223372036854775801 ] ],
       "type" : "int64"
     },
     "/DriverStation/Joystick0/ButtonsAvailable" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 15 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 15 ], [ 220000000, -1 ] ],
       "type" : "int64"
     },
     "/DriverStation/Joystick0/IsGamepad" : {
@@ -83,7 +83,7 @@
     },
     "/DriverStation/Joystick0/SupportedOutputs" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ] ],
       "type" : "int64"
     },
     "/DriverStation/Joystick0/Touchpad/0/Finger/0/Down" : {
@@ -483,12 +483,12 @@
     },
     "/DriverStation/OpMode" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, "" ] ],
+      "records" : [ [ 0, "" ], [ 220000000, "<144115188075855875>" ], [ 320000000, "" ] ],
       "type" : "string"
     },
     "/DriverStation/OpModeId" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ] ],
+      "records" : [ [ 0, 0 ], [ 220000000, 144115188075855875 ], [ 320000000, 0 ] ],
       "type" : "int64"
     },
     "/DriverStation/ReplayNumber" : {
@@ -645,6 +645,396 @@
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, 0.0 ], [ 120000000, 8.5 ], [ 220000000, 5.0 ] ],
       "type" : "double"
+    },
+    "/RealOutputs/DS/Alliance" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "BLUE" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/DSAttached" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, true ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/EStopped" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 220000000, true ], [ 320000000, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/Enabled" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/EventName" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "MIWLT" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/FMSAttached" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/GameData" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "B" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/Joystick0/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ], [ 120000000, [ 0.5, -0.25, 1.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick0/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 7 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick0/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ], [ 220000000, -9223372036854775801 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick0/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 15 ], [ 220000000, -1 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick0/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick0/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/Joystick0/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "Test pad" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/Joystick0/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ], [ 120000000, [ "UP_RIGHT" ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/DS/Joystick0/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick0/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick0/Touchpad0/Finger0" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ 1.0, 0.25, 0.75 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick0/Touchpad0/Finger1" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ 0.0, 0.0, 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick0/Touchpad1/Finger0" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ 0.0, 0.0, 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick0/Touchpad1/Finger1" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ 0.0, 0.5, 0.125 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick1/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick1/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick1/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick1/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick1/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick1/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/Joystick1/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/Joystick1/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/DS/Joystick1/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick1/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick2/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick2/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick2/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick2/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick2/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick2/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/Joystick2/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/Joystick2/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/DS/Joystick2/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick2/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick3/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick3/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick3/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick3/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick3/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick3/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/Joystick3/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/Joystick3/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/DS/Joystick3/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick3/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick4/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick4/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick4/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick4/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick4/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick4/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/Joystick4/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/Joystick4/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/DS/Joystick4/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick4/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick5/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/RealOutputs/DS/Joystick5/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick5/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick5/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick5/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick5/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/RealOutputs/DS/Joystick5/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/Joystick5/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/RealOutputs/DS/Joystick5/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Joystick5/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/Location" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 2 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/MatchNumber" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 12 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/MatchTime" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ] ],
+      "type" : "double"
+    },
+    "/RealOutputs/DS/MatchType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "NONE" ], [ 120000000, "QUALIFICATION" ] ],
+      "type" : "string"
+    },
+    "/RealOutputs/DS/OpModeId" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 220000000, 144115188075855875 ], [ 320000000, 0 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/ReplayNumber" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/RealOutputs/DS/RobotMode" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "TELEOPERATED" ] ],
+      "type" : "string"
     },
     "/RealOutputs/Echo/Flag" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
@@ -845,7 +1235,7 @@
     },
     "/DriverStation/EmergencyStop" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, false ] ],
+      "records" : [ [ 0, false ], [ 220000000, true ], [ 320000000, false ] ],
       "type" : "boolean"
     },
     "/DriverStation/Enabled" : {
@@ -885,12 +1275,12 @@
     },
     "/DriverStation/Joystick0/ButtonValues" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 5 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ], [ 220000000, -9223372036854775801 ] ],
       "type" : "int64"
     },
     "/DriverStation/Joystick0/ButtonsAvailable" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 15 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 15 ], [ 220000000, -1 ] ],
       "type" : "int64"
     },
     "/DriverStation/Joystick0/IsGamepad" : {
@@ -915,7 +1305,7 @@
     },
     "/DriverStation/Joystick0/SupportedOutputs" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ] ],
       "type" : "int64"
     },
     "/DriverStation/Joystick0/Touchpad/0/Finger/0/Down" : {
@@ -1315,12 +1705,12 @@
     },
     "/DriverStation/OpMode" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, "" ] ],
+      "records" : [ [ 0, "" ], [ 220000000, "<144115188075855875>" ], [ 320000000, "" ] ],
       "type" : "string"
     },
     "/DriverStation/OpModeId" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ] ],
+      "records" : [ [ 0, 0 ], [ 220000000, 144115188075855875 ], [ 320000000, 0 ] ],
       "type" : "int64"
     },
     "/DriverStation/ReplayNumber" : {
@@ -1437,6 +1827,396 @@
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, 0.0 ], [ 120000000, 8.5 ], [ 220000000, 5.0 ] ],
       "type" : "double"
+    },
+    "/ReplayOutputs/DS/Alliance" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "BLUE" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/DSAttached" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, true ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/EStopped" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 220000000, true ], [ 320000000, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/Enabled" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/EventName" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "MIWLT" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/FMSAttached" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/GameData" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "B" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/Joystick0/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ], [ 120000000, [ 0.5, -0.25, 1.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick0/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 7 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick0/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ], [ 220000000, -9223372036854775801 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick0/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 15 ], [ 220000000, -1 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick0/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick0/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ], [ 120000000, true ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/Joystick0/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ], [ 120000000, "Test pad" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/Joystick0/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ], [ 120000000, [ "UP_RIGHT" ] ] ],
+      "type" : "string[]"
+    },
+    "/ReplayOutputs/DS/Joystick0/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick0/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 5 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick0/Touchpad0/Finger0" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ 1.0, 0.25, 0.75 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick0/Touchpad0/Finger1" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ 0.0, 0.0, 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick0/Touchpad1/Finger0" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ 0.0, 0.0, 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick0/Touchpad1/Finger1" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 120000000, [ 0.0, 0.5, 0.125 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick1/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick1/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick1/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick1/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick1/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick1/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/Joystick1/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/Joystick1/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/ReplayOutputs/DS/Joystick1/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick1/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick2/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick2/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick2/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick2/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick2/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick2/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/Joystick2/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/Joystick2/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/ReplayOutputs/DS/Joystick2/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick2/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick3/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick3/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick3/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick3/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick3/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick3/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/Joystick3/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/Joystick3/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/ReplayOutputs/DS/Joystick3/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick3/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick4/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick4/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick4/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick4/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick4/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick4/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/Joystick4/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/Joystick4/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/ReplayOutputs/DS/Joystick4/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick4/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick5/Axes" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ 0.0 ] ] ],
+      "type" : "double[]"
+    },
+    "/ReplayOutputs/DS/Joystick5/AxesAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick5/Buttons" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick5/ButtonsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick5/GamepadType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick5/IsGamepad" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, false ] ],
+      "type" : "boolean"
+    },
+    "/ReplayOutputs/DS/Joystick5/Name" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/Joystick5/POVs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, [ "" ] ] ],
+      "type" : "string[]"
+    },
+    "/ReplayOutputs/DS/Joystick5/POVsAvailable" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Joystick5/SupportedOutputs" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/Location" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 2 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/MatchNumber" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 12 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/MatchTime" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ] ],
+      "type" : "double"
+    },
+    "/ReplayOutputs/DS/MatchType" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "NONE" ], [ 120000000, "QUALIFICATION" ] ],
+      "type" : "string"
+    },
+    "/ReplayOutputs/DS/OpModeId" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 220000000, 144115188075855875 ], [ 320000000, 0 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/ReplayNumber" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0 ], [ 120000000, 1 ] ],
+      "type" : "int64"
+    },
+    "/ReplayOutputs/DS/RobotMode" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, "TELEOPERATED" ] ],
+      "type" : "string"
     },
     "/ReplayOutputs/Echo/Flag" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",

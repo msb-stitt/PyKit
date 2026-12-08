@@ -1,5 +1,5 @@
 import hal
-from wpilib import IterativeRobotBase, RobotController
+from wpilib import DriverStationBackend, IterativeRobotBase, RobotController
 from wpiutil.sync import wait_for_object
 
 from pykit.logger import Logger
@@ -57,7 +57,9 @@ class LoggedRobot(IterativeRobotBase):
         # Save data from the init cycle
         Logger.periodicAfterUser(initEnd - initStart, 0)
         print("Robot startup complete!")
-        hal.observe_user_program_starting()
+        # WPILib's, as AdvantageKit's LoggedRobot calls it: it tells the HAL, and its Driver Station
+        # gives the robot mode and op mode only once it is called
+        DriverStationBackend.observe_user_program_starting()
 
         nextCycleNs = 0
         while True:

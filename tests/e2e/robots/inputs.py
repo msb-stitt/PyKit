@@ -7,13 +7,14 @@ import queue
 from dataclasses import dataclass, field
 from typing import Any
 
-from wpilib import PowerDistribution
+from wpilib import DriverStationBackend, PowerDistribution
 from wpimath import Pose2d, Rotation2d
 from wpiutil import Alert
 
 from robots import startLogger
 
 from pykit.autolog import autolog, autolog_output, autologgable_output
+from pykit.inputs import loggableds
 from pykit.inputs.loggablepowerdistribution import LoggedPowerDistribution
 from pykit.loggedrobot import LoggedRobot
 from pykit.logger import Logger
@@ -85,6 +86,7 @@ class InputsRobot(LoggedRobot):
             Logger.recordOutput(
                 "Echo/" + name[0].upper() + name[1:], getattr(self.inputs, name)
             )
+        _recordDriverStation()
 
     def _alert(self, step: dict[str, Any]) -> None:
         key = f"{step['group']}/{step['id']}"
@@ -96,6 +98,67 @@ class InputsRobot(LoggedRobot):
                 Alert.Level.__members__[step["level"]],
             )
         self.alerts[key].set(step["active"])
+
+
+def _recordDriverStation() -> None:
+    """Records the Driver Station as WPILib gives it, so a replay shows what PyKit gave WPILib."""
+    ds = DriverStationBackend
+    alliance = ds.get_alliance()
+    Logger.recordOutput("DS/Alliance", alliance.name if alliance is not None else "")
+    Logger.recordOutput("DS/Location", ds.get_location() or 0)
+    Logger.recordOutput("DS/EventName", ds.get_event_name())
+    Logger.recordOutput("DS/GameData", ds.get_game_data() or "")
+    Logger.recordOutput("DS/MatchNumber", ds.get_match_number())
+    Logger.recordOutput("DS/ReplayNumber", ds.get_replay_number())
+    Logger.recordOutput("DS/MatchType", ds.get_match_type().name)
+    Logger.recordOutput("DS/MatchTime", ds.get_match_time())
+    Logger.recordOutput("DS/Enabled", ds.is_enabled())
+    Logger.recordOutput("DS/RobotMode", ds.get_robot_mode().name)
+    Logger.recordOutput("DS/OpModeId", ds.get_opmode_id())
+    Logger.recordOutput("DS/EStopped", ds.is_e_stopped())
+    Logger.recordOutput("DS/FMSAttached", ds.is_fms_attached())
+    Logger.recordOutput("DS/DSAttached", ds.is_ds_attached())
+    for i in range(DriverStationBackend.JOYSTICK_PORTS):
+        prefix = f"DS/Joystick{i}/"
+        axes = ds.get_stick_axes_available(i)
+        povs = ds.get_stick_povs_available(i)
+        Logger.recordOutput(prefix + "Name", ds.get_joystick_name(i))
+        Logger.recordOutput(prefix + "IsGamepad", ds.get_joystick_is_gamepad(i))
+        Logger.recordOutput(prefix + "GamepadType", ds.get_joystick_gamepad_type(i))
+        Logger.recordOutput(
+            prefix + "SupportedOutputs", ds.get_joystick_supported_outputs(i)
+        )
+        # Signed, as Java's long holds each mask
+        Logger.recordOutput(
+            prefix + "ButtonsAvailable",
+            loggableds._signed(  # pylint: disable=protected-access
+                ds.get_stick_buttons_available(i)
+            ),
+        )
+        Logger.recordOutput(
+            prefix + "Buttons",
+            loggableds._signed(  # pylint: disable=protected-access
+                ds.get_stick_buttons(i)
+            ),
+        )
+        Logger.recordOutput(prefix + "AxesAvailable", axes)
+        Logger.recordOutput(
+            prefix + "Axes",
+            [ds.get_stick_axis(i, j) for j in range(16) if axes >> j & 1] or [0.0],
+        )
+        Logger.recordOutput(prefix + "POVsAvailable", povs)
+        Logger.recordOutput(
+            prefix + "POVs",
+            [ds.get_stick_pov(i, j).name for j in range(8) if povs >> j & 1] or [""],
+        )
+        for t in range(2):
+            for f in range(2):
+                if ds.get_stick_touchpad_finger_available(i, t, f):
+                    finger = ds.get_stick_touchpad_finger(i, t, f)
+                    Logger.recordOutput(
+                        f"{prefix}Touchpad{t}/Finger{f}",
+                        [1.0 if finger.down else 0.0, finger.x, finger.y],
+                    )
 
 
 def _value(name: str, value: Any) -> Any:

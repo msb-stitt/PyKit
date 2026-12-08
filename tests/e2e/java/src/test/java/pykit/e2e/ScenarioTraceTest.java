@@ -1,7 +1,6 @@
 package pykit.e2e;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -174,8 +173,8 @@ class ScenarioTraceTest {
   /**
    * Fails unless each output the robot recorded under the replay's prefixes is recorded alike,
    * record for record, by its replay, but for the log's last cycle, which AdvantageKit's replay
-   * ends before; and changes, so that an output replayed as a constant fails. Numbers agree within
-   * tolerance: exactly when a library replays its own log.
+   * ends before; and that under each prefix some output changes, so that outputs replayed as
+   * constants fail. Numbers agree within tolerance: exactly when a library replays its own log.
    */
   private static void assertReplayed(
       String log, String replay, List<String> prefixes, double tolerance) throws Exception {
@@ -186,11 +185,20 @@ class ScenarioTraceTest {
             .toList();
     Map<String, Map<String, Object>> recorded = LogTrace.decode(log, outputs);
     Map<String, Map<String, Object>> replayed = LogTrace.decode(replay, List.of("/ReplayOutputs/"));
-    assertFalse(recorded.isEmpty());
+    for (String prefix : outputs) {
+      assertTrue(
+          recorded.entrySet().stream()
+              .filter(e -> e.getKey().startsWith(prefix))
+              .anyMatch(
+                  e ->
+                      ((List<?>) e.getValue().get("records"))
+                              .stream().map(r -> ((List<?>) r).get(1)).distinct().count()
+                          > 1),
+          prefix);
+    }
     for (Map.Entry<String, Map<String, Object>> entry : recorded.entrySet()) {
       String key = entry.getKey().substring("/RealOutputs/".length());
       List<?> records = (List<?>) entry.getValue().get("records");
-      assertTrue(records.stream().map(r -> ((List<?>) r).get(1)).distinct().count() > 1, key);
       List<?> replays = (List<?>) replayed.get("/ReplayOutputs/" + key).get("records");
       assertTrue(replays.size() >= records.size() - 1, key);
       assertNull(

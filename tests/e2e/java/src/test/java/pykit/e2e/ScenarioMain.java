@@ -255,13 +255,19 @@ public final class ScenarioMain {
         AllianceStationID.valueOf(step.get("allianceStation").asText()));
     DriverStationSim.setEStop(step.get("eStop").asBoolean());
     DriverStationSim.setFmsAttached(step.get("fmsAttached").asBoolean());
+    DriverStationSim.setOpMode(step.has("opModeId") ? step.get("opModeId").asLong() : 0);
   }
 
-  /** Sets joystick 0's name, type and touchpads: their count, each one's fingers, and each finger. */
+  /**
+   * Sets joystick 0's name, type, outputs and touchpads: their count, each one's fingers, and each
+   * finger.
+   */
   private static void touchpad(JsonNode step) {
     DriverStationSim.setJoystickName(0, step.get("name").asText());
     DriverStationSim.setJoystickGamepadType(0, step.get("type").asInt());
     DriverStationSim.setJoystickIsGamepad(0, step.get("isGamepad").asBoolean());
+    DriverStationSim.setJoystickSupportedOutputs(
+        0, step.has("supportedOutputs") ? step.get("supportedOutputs").asInt() : 0);
     int count = step.get("count").asInt();
     int[] fingers = new int[count];
     java.util.Arrays.fill(fingers, step.get("fingers").asInt());
