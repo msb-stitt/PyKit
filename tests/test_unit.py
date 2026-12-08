@@ -22,8 +22,9 @@ from pykit.autolog import (
     autolog_output,
     autologgable_output,
 )
-from pykit.inputs import loggableds, loggablesystemstats
+from pykit.inputs import loggableds, loggablepowerdistribution, loggablesystemstats
 from pykit.inputs.loggableds import LoggedDriverStation
+from pykit.inputs.loggablepowerdistribution import LoggedPowerDistribution
 from pykit.inputs.loggablesystemstats import LoggedSystemStats
 from pykit import logger as loggerModule
 from pykit.loggedrobot import LoggedRobot
@@ -838,3 +839,108 @@ def test_autolog_reaches_parts_through_logged_objects(
     robot.arm = Arm(robot, "arm")
     AutoLogOutputManager.publish_all(table)
     assert table.getString("Unit/Arm", "") == "arm"
+
+
+class _Faults:
+    """A module's faults, those named set."""
+
+    def __init__(self, *names: str) -> None:
+        for channel in range(24):
+            setattr(self, f"channel{channel}_breaker_fault", False)
+        for name in (
+            "brownout",
+            "can_warning",
+            "hardware_fault",
+            "can_bus_off",
+            "has_reset",
+        ):
+            setattr(self, name, False)
+        for name in names:
+            setattr(self, name, True)
+
+
+class _Distribution:
+    """A power distribution module of 16 channels, its faults set, which the simulation cannot
+    set."""
+
+    def get_temperature(self) -> float:
+        return 30.0
+
+    def get_voltage(self) -> float:
+        return 12.0
+
+    def get_num_channels(self) -> int:
+        return 16
+
+    def get_current(self, channel: int) -> float:
+        return channel + 0.5
+
+    def get_total_current(self) -> float:
+        return 1.0
+
+    def get_total_power(self) -> float:
+        return 2.0
+
+    def get_total_energy(self) -> float:
+        return 3.0
+
+    def get_faults(self) -> _Faults:
+        return _Faults(
+            "channel3_breaker_fault", "brownout", "can_warning", "hardware_fault"
+        )
+
+    def get_sticky_faults(self) -> _Faults:
+        return _Faults(
+            "channel5_breaker_fault",
+            "brownout",
+            "can_warning",
+            "can_bus_off",
+            "has_reset",
+        )
+
+
+@pytest.mark.parametrize("simulated, count", [(True, 24), (False, 16)])
+def test_power_distribution_faults_and_channels(
+    monkeypatch: pytest.MonkeyPatch, simulated: bool, count: int
+) -> None:
+    """A module's faults are logged as bits in conduit's order, each channel's breaker from bit 0,
+    then the module's own; its currents fill 24 channels with 0 A past its own; and its channels
+    are counted as conduit counts them, 24 in simulation."""
+
+    class Robot:
+        @staticmethod
+        def is_simulation() -> bool:
+            return simulated
+
+    monkeypatch.setattr(loggablepowerdistribution, "RobotBase", Robot)
+    logged = LoggedPowerDistribution.__new__(LoggedPowerDistribution)
+    logged.distribution = _Distribution()  # type: ignore[assignment]
+    table = LogTable(0)
+    logged.saveToTable(table)
+    assert (
+        table.getDoubleArray("ChannelCurrent", [])
+        == [c + 0.5 for c in range(16)] + [0.0] * 8
+    )
+    assert table.getInteger("ChannelCount", -1) == count
+    assert table.getInteger("Faults", -1) == 1 << 3 | 1 << 24 | 1 << 25 | 1 << 26
+    assert table.getInteger("StickyFaults", -1) == (
+        1 << 5 | 1 << 24 | 1 << 25 | 1 << 26 | 1 << 27
+    )
+
+
+@pytest.mark.usefixtures("logger")
+def test_power_distribution_instance(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Asking again for the same module gives the same logged module, and for another a new one,
+    as AdvantageKit's getInstance does; with no bus, the last asked for; PyKit's module 1 if no
+    module is named."""
+    monkeypatch.setattr(LoggedPowerDistribution, "instance", None)
+    rev = wpilib.PowerDistribution.ModuleType.REV
+    assert LoggedPowerDistribution.getInstance() is None
+    first = LoggedPowerDistribution.getInstance(0)
+    assert first is not None
+    assert (first.busId, first.moduleId, first.moduleType) == (0, 1, rev)
+    assert LoggedPowerDistribution.getInstance(0, 1, rev) is first
+    assert LoggedPowerDistribution.getInstance() is first
+    second = LoggedPowerDistribution.getInstance(0, 2, rev)
+    assert second is not first
+    assert LoggedPowerDistribution.getInstance() is second
