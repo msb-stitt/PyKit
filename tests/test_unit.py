@@ -1117,6 +1117,26 @@ def test_robot_loop_ends_with_its_notifier() -> None:
     assert not Logger.running
 
 
+@pytest.mark.usefixtures("logger")
+def test_robot_loop_ends_the_logger_when_it_raises() -> None:
+    """A loop ended by its user code's exception ends the Logger, giving the clock back to WPILib,
+    as AdvantageKit's does, and passes the exception on; Ctrl-C ends a loop as such an exception
+    does, and a time source left on the Logger crashes the program at its exit."""
+
+    class Robot(LoggedRobot):
+        def robot_periodic(self) -> None:
+            raise RuntimeError("user code")
+
+    robot = Robot()
+    robot.useTiming = False
+    Logger.start()
+    with pytest.raises(RuntimeError, match="user code"):
+        robot.start_competition()
+    assert not Logger.running
+    assert Logger.getTimestamp() <= wpilib.RobotController.get_monotonic_time()
+    robot.end_competition()
+
+
 def test_robot_period(monkeypatch: pytest.MonkeyPatch) -> None:
     """A robot's period is held in nanoseconds, as AdvantageKit's is."""
     monkeypatch.setattr(LoggedRobot, "default_period", 1.5)

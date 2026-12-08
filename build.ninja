@@ -4,9 +4,11 @@
 # AdvantageKit's traces to the committed ones; then PyKit's tests with coverage, which compare
 # PyKit's traces with them, failing below what tools/check_coverage.py asks; then the minimal
 # sim-and-replay pair of examples/sim_replay, each replay held to every cycle but the log's last, as
-# AdvantageKit's replay runs, and `robotpy sim`'s replay to exit 1, as RobotPy exits a robot whose
-# start_competition returns. `ninja mutate` runs mutmut, for a major release. The environment is .venv, made by `uv sync`; the Java runner needs
-# Java 17 or later to start Gradle, which fetches the Java 25 it builds with.
+# AdvantageKit's replay runs, `robotpy sim`'s replay to exit 1, as RobotPy exits a robot whose
+# start_competition returns, and `robotpy sim` stopped by Ctrl-C to exit 0, its Logger ended and its
+# log written. `ninja mutate` runs mutmut, for a major release. The environment is .venv, made by
+# `uv sync`; the Java runner needs Java 17 or later to start Gradle, which fetches the Java 25 it
+# builds with.
 
 rule lint
   command = uvx --python 3.14 --from black==26.12.0 black --check . && uvx --python 3.14 --from pylint==4.1.5 pylint $$(git ls-files '*.py') && uvx --python 3.14 --from mypy==2.4.1 mypy . && uv build --quiet
