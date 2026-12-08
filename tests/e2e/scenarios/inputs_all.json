@@ -1,5 +1,5 @@
 {
- "about": "The inputs robot: each @AutoLog input type set and changed, its echo, an @AutoLogOutput method, alerts in the default group and another, AdvantageKit's own group left out, since PyKit raises no alert of its own, the match's data, a gamepad with touchpads, buttons, axes and a POV, a power distribution module, and the system stats both libraries read; replayed. Each library logs into a folder and names the log itself, the field management system detached before the last cycle. The system stats each library reads from another source in simulation are compared by type and unit alone. Written by hand. Each cycle the robot records the Driver Station as WPILib gives it, so its replay shows what each library gave WPILib. Later the gamepad has all 64 buttons, the last pressed.",
+ "about": "The inputs robot: each @AutoLog input type set and changed, its echo, an @AutoLogOutput method, one on a part the robot holds, alerts in the default group and another, AdvantageKit's own group left out, since PyKit raises no alert of its own, the match's data, a gamepad with touchpads, buttons, axes and a POV, a power distribution module, and the system stats both libraries read; replayed. Each library logs into a folder and names the log itself, the field management system detached for a while and attached again at the end for an elimination match, which the log's last name holds. The system stats each library reads from another source in simulation are compared by type and unit alone. Written by hand. Each cycle the robot records the Driver Station as WPILib gives it, so its replay shows what each library gave WPILib. Later the gamepad has all 64 buttons, the last pressed.",
  "robot": "inputs",
  "compare": [
   "/DriverStation/",
@@ -341,6 +341,23 @@
    "allianceStation": "BLUE_2",
    "eStop": false,
    "fmsAttached": false
+  },
+  {
+   "op": "run",
+   "seconds": 0.1,
+   "enabled": false
+  },
+  {
+   "op": "match",
+   "eventName": "MIWLT",
+   "gameData": "B",
+   "matchNumber": 3,
+   "replayNumber": 1,
+   "matchType": "ELIMINATION",
+   "matchTime": 50.0,
+   "allianceStation": "BLUE_2",
+   "eStop": false,
+   "fmsAttached": true
   },
   {
    "op": "run",

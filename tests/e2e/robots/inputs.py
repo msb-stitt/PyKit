@@ -42,11 +42,26 @@ class AllInputs:
 
 
 @autologgable_output
+class Arm:
+    """A part of the robot with an output of its own, which PyKit finds as an instance of a class
+    it logs."""
+
+    def __init__(self, inputs: AllInputs) -> None:
+        self.inputs = inputs
+
+    @autolog_output("Auto/Arm")
+    def angle(self) -> float:
+        """Twice the number."""
+        return self.inputs.number * 2.0
+
+
+@autologgable_output
 class InputsRobot(LoggedRobot):
     def __init__(self, log: str, replayOf: str | None = None) -> None:
         """A robot logging to log, replaying replayOf's log unless it is None."""
         super().__init__()
         self.inputs = AllInputs()
+        self.arm = Arm(self.inputs)
         self.alerts: dict[str, Alert] = {}
         LoggedPowerDistribution.getInstance(0, 1, PowerDistribution.ModuleType.REV)
         startLogger(self, log, replayOf)

@@ -31,7 +31,12 @@ class AutoLogOutputManager:
     root_cache: typing.List[typing.Any] = []
 
     @classmethod
-    def publish_all(cls, table: LogTable, root_instance=None):
+    def publish_all(
+        cls,
+        table: LogTable,
+        root_instance=None,
+        seen: typing.Optional[typing.Set[int]] = None,
+    ):
         """
         Publishes all registered members of all registered class instances.
 
@@ -42,6 +47,8 @@ class AutoLogOutputManager:
         :param table: The LogTable to publish data to.
         :param root_instance: An optional list of root instances to start publishing from.
                               If None, it scans for all instances of registered classes.
+        :param seen: The ids of the instances this publish has already reached, each published
+                     once, as AdvantageKit scans each object once.
         """
         # Build root instance list from cache or by scanning for registered class instances
         if root_instance is None:
@@ -57,7 +64,12 @@ class AutoLogOutputManager:
                 cls.root_cache = root_instance
 
         # Publish each instance and recurse into nested autologged objects
+        if seen is None:
+            seen = set()
         for instance in root_instance:
+            if id(instance) in seen:
+                continue
+            seen.add(id(instance))
             cls.publish(instance, table)
             if (
                 hasattr(instance, "_do_autolog")
@@ -66,10 +78,7 @@ class AutoLogOutputManager:
                 and not isinstance(instance, staticmethod)
             ):
                 # Recursively publish sub-members for classes marked for autolog
-                vals = list(instance.__dict__.values())
-                if instance in vals:
-                    vals.remove(instance)  # Avoid infinite recursion
-                cls.publish_all(table, vals)
+                cls.publish_all(table, list(instance.__dict__.values()), seen)
 
     @classmethod
     def register_member(

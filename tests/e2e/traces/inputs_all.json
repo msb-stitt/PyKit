@@ -1,5 +1,5 @@
 {
-  "file" : "LIBRARY_DATE.wpilog",
+  "file" : "LIBRARY_DATE_miwlt_e3.wpilog",
   "log" : {
     "/DriverStation/AllianceStation" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
@@ -28,7 +28,7 @@
     },
     "/DriverStation/FMSAttached" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ], [ 420000000, true ] ],
       "type" : "boolean"
     },
     "/DriverStation/GameData" : {
@@ -468,17 +468,17 @@
     },
     "/DriverStation/MatchNumber" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 12 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 12 ], [ 420000000, 3 ] ],
       "type" : "int64"
     },
     "/DriverStation/MatchTime" : {
       "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"seconds\"}",
-      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ] ],
+      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ], [ 420000000, 50.0 ] ],
       "type" : "double"
     },
     "/DriverStation/MatchType" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 2 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 2 ], [ 420000000, 3 ] ],
       "type" : "int64"
     },
     "/DriverStation/OpMode" : {
@@ -636,6 +636,11 @@
       "records" : [ [ 120000000, [ ] ] ],
       "type" : "string[]"
     },
+    "/RealOutputs/Auto/Arm" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 3.0 ], [ 220000000, -4.0 ] ],
+      "type" : "double"
+    },
     "/RealOutputs/Auto/Pose" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, [ 0.0, 0.0, 0.5 ] ], [ 120000000, [ 1.5, 7.0, 0.5 ] ], [ 220000000, [ -2.0, 7.0, 0.5 ] ] ],
@@ -673,7 +678,7 @@
     },
     "/RealOutputs/DS/FMSAttached" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ], [ 420000000, true ] ],
       "type" : "boolean"
     },
     "/RealOutputs/DS/GameData" : {
@@ -1008,17 +1013,17 @@
     },
     "/RealOutputs/DS/MatchNumber" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 12 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 12 ], [ 420000000, 3 ] ],
       "type" : "int64"
     },
     "/RealOutputs/DS/MatchTime" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ] ],
+      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ], [ 420000000, 50.0 ] ],
       "type" : "double"
     },
     "/RealOutputs/DS/MatchType" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, "NONE" ], [ 120000000, "QUALIFICATION" ] ],
+      "records" : [ [ 0, "NONE" ], [ 120000000, "QUALIFICATION" ], [ 420000000, "ELIMINATION" ] ],
       "type" : "string"
     },
     "/RealOutputs/DS/OpModeId" : {
@@ -1250,7 +1255,7 @@
     },
     "/DriverStation/FMSAttached" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ], [ 420000000, true ] ],
       "type" : "boolean"
     },
     "/DriverStation/GameData" : {
@@ -1690,17 +1695,17 @@
     },
     "/DriverStation/MatchNumber" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 12 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 12 ], [ 420000000, 3 ] ],
       "type" : "int64"
     },
     "/DriverStation/MatchTime" : {
       "metadata" : "{\"source\":\"AdvantageKit\",\"unit\":\"seconds\"}",
-      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ] ],
+      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ], [ 420000000, 50.0 ] ],
       "type" : "double"
     },
     "/DriverStation/MatchType" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 2 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 2 ], [ 420000000, 3 ] ],
       "type" : "int64"
     },
     "/DriverStation/OpMode" : {
@@ -1818,6 +1823,11 @@
       "records" : [ [ 0, 12.0 ], [ 120000000, 11.5 ], [ 220000000, 10.0 ] ],
       "type" : "double"
     },
+    "/ReplayOutputs/Auto/Arm" : {
+      "metadata" : "{\"source\":\"AdvantageKit\"}",
+      "records" : [ [ 0, 0.0 ], [ 120000000, 3.0 ], [ 220000000, -4.0 ] ],
+      "type" : "double"
+    },
     "/ReplayOutputs/Auto/Pose" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
       "records" : [ [ 0, [ 0.0, 0.0, 0.5 ] ], [ 120000000, [ 1.5, 7.0, 0.5 ] ], [ 220000000, [ -2.0, 7.0, 0.5 ] ] ],
@@ -1855,7 +1865,7 @@
     },
     "/ReplayOutputs/DS/FMSAttached" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ] ],
+      "records" : [ [ 0, false ], [ 120000000, true ], [ 320000000, false ], [ 420000000, true ] ],
       "type" : "boolean"
     },
     "/ReplayOutputs/DS/GameData" : {
@@ -2190,17 +2200,17 @@
     },
     "/ReplayOutputs/DS/MatchNumber" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, 0 ], [ 120000000, 12 ] ],
+      "records" : [ [ 0, 0 ], [ 120000000, 12 ], [ 420000000, 3 ] ],
       "type" : "int64"
     },
     "/ReplayOutputs/DS/MatchTime" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ] ],
+      "records" : [ [ 0, -1.0 ], [ 120000000, 135.0 ], [ 220000000, 100.0 ], [ 420000000, 50.0 ] ],
       "type" : "double"
     },
     "/ReplayOutputs/DS/MatchType" : {
       "metadata" : "{\"source\":\"AdvantageKit\"}",
-      "records" : [ [ 0, "NONE" ], [ 120000000, "QUALIFICATION" ] ],
+      "records" : [ [ 0, "NONE" ], [ 120000000, "QUALIFICATION" ], [ 420000000, "ELIMINATION" ] ],
       "type" : "string"
     },
     "/ReplayOutputs/DS/OpModeId" : {

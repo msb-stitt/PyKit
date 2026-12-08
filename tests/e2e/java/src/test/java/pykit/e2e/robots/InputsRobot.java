@@ -24,7 +24,8 @@ import org.wpilib.util.Alert;
 /**
  * A robot whose inputs, of each type @AutoLog takes, are set by a scenario's steps, as
  * tests/e2e/robots/inputs.py is in Python. It records each input again as an output, so a replay
- * shows what it read back; offers @AutoLogOutput methods, of a number and a struct; raises the alerts the steps give it;
+ * shows what it read back; offers @AutoLogOutput methods, of a number and a struct, and one on a
+ * part it holds; raises the alerts the steps give it;
  * and asks for a REV power distribution module 1 to be logged.
  */
 public class InputsRobot extends LoggedRobot {
@@ -49,7 +50,23 @@ public class InputsRobot extends LoggedRobot {
     public Pose2d[] poses = new Pose2d[] {Pose2d.ZERO};
   }
 
+  /** A part of the robot with an output of its own, which AdvantageKit finds by the robot's field. */
+  public static class Arm {
+    private final AllInputsAutoLogged inputs;
+
+    Arm(AllInputsAutoLogged inputs) {
+      this.inputs = inputs;
+    }
+
+    /** Twice the number. */
+    @AutoLogOutput(key = "Auto/Arm")
+    public double angle() {
+      return inputs.number * 2.0;
+    }
+  }
+
   private final AllInputsAutoLogged inputs = new AllInputsAutoLogged();
+  private final Arm arm = new Arm(inputs);
   private final Map<String, Alert> alerts = new HashMap<>();
 
   /** A robot logging to the given file, replaying replayOf's log unless it is null. */

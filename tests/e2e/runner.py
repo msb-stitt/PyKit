@@ -7,6 +7,7 @@ alarm; the HAL's simulation offers that alarm to C alone, so it is read here thr
 
 import ctypes
 import gc
+import importlib
 import math
 import sys
 import threading
@@ -24,12 +25,7 @@ from hal import RobotMode
 from wpilib import POVDirection, RobotController
 from wpilib.simulation import DriverStationSim
 
-from robots.drive import DriveRobot
-from robots import inputs, network, values
-from robots.inputs import InputsRobot
-from robots.network import NetworkRobot
-from robots.replay import ReplayRobot
-from robots.values import ValuesRobot
+from robots import drive, inputs, network, replay as replayRobot, values
 
 from pykit.alertlogger import AlertLogger
 from pykit.autolog import AutoLogOutputManager
@@ -40,13 +36,8 @@ from pykit.logger import Logger
 from pykit.logtable import LogTable
 
 PERIOD = 0.02
-ROBOTS: dict[str, Callable[[str, str | None], LoggedRobot]] = {
-    "drive": DriveRobot,
-    "replay": ReplayRobot,
-    "values": ValuesRobot,
-    "inputs": InputsRobot,
-    "network": NetworkRobot,
-}
+# Each robot by its scenario's name for it, its module loaded afresh by each scenario
+ROBOTS: dict[str, Callable[[str, str | None], LoggedRobot]] = {}
 # The dashboard's publishers, kept while the scenario runs
 _dashboard: dict[str, ntcore.Publisher] = {}
 NO_ALARM = 2**63 - 1
@@ -97,6 +88,7 @@ def run(scenario: dict[str, Any], log: str) -> dict[str, Any] | None:
     DriverStationSim.set_enabled(False)
     DriverStationSim.notify_new_data()
 
+    _loadRobots()
     for step in scenario.get("before", []):
         STEPS[step["op"]](step)
     for key, value in scenario.get("metadata", {}).items():
@@ -263,6 +255,21 @@ def _powerDistribution(step: dict[str, Any]) -> None:
     sim.set_temperature(step["temperature"])
     for channel, current in enumerate(step["currents"]):
         sim.set_current(channel, current)
+
+
+def _loadRobots() -> None:
+    """Loads the robots' modules afresh, so the PyKit decorators they apply run in the scenario's
+    test: mutmut maps a function to the tests that call it, and switches its mutant on only after
+    a test session's first imports, which would otherwise have applied them."""
+    for module in (drive, inputs, network, replayRobot, values):
+        importlib.reload(module)
+    ROBOTS.update(
+        drive=drive.DriveRobot,
+        replay=replayRobot.ReplayRobot,
+        values=values.ValuesRobot,
+        inputs=inputs.InputsRobot,
+        network=network.NetworkRobot,
+    )
 
 
 def _compete(robot: Any) -> None:

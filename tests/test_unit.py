@@ -475,19 +475,90 @@ def test_writer_names_on_a_robot(
         table.put("DriverStation/DSAttached", attached)
         writer.putTable(table)
 
-    put(0, True)
-    put(5_000_000_000, True)
-    assert writer.logDate is None
-    put(5_000_000_001, False)
-    assert writer.dsAttachedTime is None
+    put(1_000_000_000, True)
     put(6_000_000_000, True)
-    put(11_000_000_001, True)
+    assert writer.logDate is None
+    put(6_000_000_001, False)
+    assert writer.dsAttachedTime is None
+    put(7_000_000_000, True)
+    put(12_000_000_001, True)
     assert writer.logDate is not None
     table.put("DriverStation/FMSAttached", True)
-    put(11_000_000_002, True)
+    put(12_000_000_002, True)
     writer.end()
     assert re.fullmatch(r"pykit_\d\d-\d\d-\d\d_\d\d-\d\d-\d\d\.wpilog", writer.filename)
     assert [p.name for p in tmp_path.iterdir()] == [writer.filename]
+
+
+@pytest.mark.parametrize("attached, valid", [(True, None), (None, True)])
+def test_writer_takes_no_date_without_both(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, attached: Any, valid: Any
+) -> None:
+    """On a robot, a log whose table has no Driver Station attached, or no valid clock, takes no
+    date, as AdvantageKit's does."""
+    monkeypatch.setattr(wpilogwriter, "RobotBase", _Robot)
+    monkeypatch.setattr(wpilogwriter, "RobotController", _Clock)
+    writer = WPILOGWriter(path=str(tmp_path))
+    writer.start()
+    table = LogTable(0)
+    for key, value in (
+        ("DriverStation/DSAttached", attached),
+        ("SystemStats/EpochTimeValid", valid),
+    ):
+        if value is not None:
+            table.put(key, value)
+    for now in (1_000_000_000, 7_000_000_000):
+        _Clock.now = now
+        writer.putTable(table)
+    writer.end()
+    assert writer.logDate is None
+
+
+@pytest.mark.parametrize(
+    "matchType, match", [(None, ""), (0, ""), (1, "_p7"), (2, "_q7"), (3, "_e7")]
+)
+def test_writer_names_by_the_match(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    matchType: int | None,
+    match: str,
+) -> None:
+    """With the field management system attached, the log is named by the event, in lower case,
+    and the match, its type's letter as AdvantageKit's: none for a match of no type."""
+    monkeypatch.setattr(wpilogwriter, "RobotBase", _Robot)
+    writer = WPILOGWriter(path=str(tmp_path))
+    writer.start()
+    table = LogTable(0)
+    table.put("DriverStation/FMSAttached", True)
+    table.put("DriverStation/EventName", "MiWlt")
+    if matchType is not None:
+        table.put("DriverStation/MatchType", matchType)
+        table.put("DriverStation/MatchNumber", 7)
+    writer.putTable(table)
+    writer.end()
+    name = f"pykit_{writer.randomIdentifier}_miwlt{match}.wpilog"
+    assert writer.filename == name
+    assert f"[WPILogWriter] Renaming log to {name}\n" in capsys.readouterr().out
+
+
+def test_writer_names_a_match_of_no_number(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A match with no number is match 0, and with neither the field management system nor an
+    event, the log keeps its name."""
+    monkeypatch.setattr(wpilogwriter, "RobotBase", _Robot)
+    writer = WPILOGWriter(path=str(tmp_path))
+    writer.start()
+    table = LogTable(0)
+    table.put("DriverStation/MatchType", 2)
+    writer.putTable(table)
+    first = writer.filename
+    table.put("DriverStation/FMSAttached", True)
+    writer.putTable(table)
+    writer.end()
+    assert first == f"pykit_{writer.randomIdentifier}.wpilog"
+    assert writer.filename == f"pykit_{writer.randomIdentifier}_q0.wpilog"
 
 
 @pytest.mark.usefixtures("logger")
@@ -698,3 +769,72 @@ def test_autolog_output_members(monkeypatch: pytest.MonkeyPatch) -> None:
         "/Unit/Count": (Type.Double, 3.0),
         "/Unit/Name": (Type.String, "a"),
     }
+
+
+def test_autolog_finds_its_instances_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The instances of the classes it logs are found on the first publish and kept, as
+    AdvantageKit scans its robot once: one made after is not published."""
+    monkeypatch.setattr(AutoLogOutputManager, "logged_members", {})
+    monkeypatch.setattr(AutoLogOutputManager, "root_cache", [])
+
+    @autologgable_output
+    class Part:
+        def __init__(self, key: str) -> None:
+            self.key = key
+
+        @autolog_output("Unit/Part")
+        def part(self) -> str:
+            return self.key
+
+    first = Part("first")
+    table = LogTable(0)
+    AutoLogOutputManager.publish_all(table)
+    later = Part("later")
+    AutoLogOutputManager.publish_all(table)
+    assert table.getString("Unit/Part", "") == "first"
+    assert AutoLogOutputManager.root_cache == [first]
+    assert later.part() == "later"
+
+
+def test_autolog_reaches_parts_through_logged_objects(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A part made after the first publish is published through the logged object holding it,
+    once though it holds that object too; a part held by an object of no logged class is not.
+    """
+    monkeypatch.setattr(AutoLogOutputManager, "logged_members", {})
+    monkeypatch.setattr(AutoLogOutputManager, "root_cache", [])
+
+    class Holder:
+        def __init__(self) -> None:
+            self.part: Any = None
+
+    @autologgable_output
+    class Robot:
+        def __init__(self) -> None:
+            self.arm: Any = None
+            self.holder = Holder()
+
+        @autolog_output("Unit/Robot")
+        def robot(self) -> float:
+            return 1.0
+
+    @autologgable_output
+    class Arm:
+        def __init__(self, robot: Robot, key: str) -> None:
+            self.robot = robot
+            self.key = key
+
+        @autolog_output("Unit/Arm")
+        def arm(self) -> str:
+            return self.key
+
+    robot = Robot()
+    table = LogTable(0)
+    AutoLogOutputManager.publish_all(table)
+    robot.holder.part = Arm(robot, "held")
+    AutoLogOutputManager.publish_all(table)
+    assert table.getString("Unit/Arm", "") == ""
+    robot.arm = Arm(robot, "arm")
+    AutoLogOutputManager.publish_all(table)
+    assert table.getString("Unit/Arm", "") == "arm"
