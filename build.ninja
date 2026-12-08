@@ -2,8 +2,10 @@
 # black, pylint and mypy each on Python 3.14 in an environment of its own, since pylint 4.1.5's
 # parallel run fails on 3.15, and uv build; then the end-to-end tests' Java runner, which holds
 # AdvantageKit's traces to the committed ones; then PyKit's tests with coverage, which compare
-# PyKit's traces with them, failing below what tools/check_coverage.py asks. `ninja mutate` runs
-# mutmut, for a major release. The environment is .venv, made by `uv sync`; the Java runner needs
+# PyKit's traces with them, failing below what tools/check_coverage.py asks; then the minimal
+# sim-and-replay pair of examples/sim_replay, each replay held to every cycle but the log's last, as
+# AdvantageKit's replay runs, and `robotpy sim`'s replay to exit 1, as RobotPy exits a robot whose
+# start_competition returns. `ninja mutate` runs mutmut, for a major release. The environment is .venv, made by `uv sync`; the Java runner needs
 # Java 17 or later to start Gradle, which fetches the Java 25 it builds with.
 
 rule lint
@@ -29,11 +31,20 @@ rule mutate
   description = mutmut kills each mutant but those listed as equivalent
   pool = console
 
+rule example
+  command = SIM_REPLAY_EXPECT="every cycle but the last" SIM_REPLAY_SIM_EXIT=1 .venv/bin/python examples/sim_replay/run.py $half
+  description = the minimal sim-and-replay pair's $half half replays as AdvantageKit's does
+  pool = console
+
 # No step writes its output, so each runs every time.
 build lint.run: lint
 build java.run: java | lint.run
 build python.run: python | java.run
-build check: phony python.run
+build example-python.run: example | python.run
+  half = python
+build example-java.run: example | example-python.run
+  half = java
+build check: phony example-java.run
 build mutate.run: mutate | python.run
 build mutate: phony mutate.run
 

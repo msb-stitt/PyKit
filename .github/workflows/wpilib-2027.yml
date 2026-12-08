@@ -1,12 +1,13 @@
 # The fork's gate on wpilib-2027: `ninja check`, PyKit's own checks, the end-to-end tests' Java
-# runner on AdvantageKit's traces, then PyKit's tests against them with coverage, on each Python
-# PyKit supports. `ninja mutate` runs by hand, for a major release. Upstream's check.yml is left
+# runner on AdvantageKit's traces, then PyKit's tests against them with coverage, then the minimal
+# sim-and-replay pair, on each Python PyKit supports. pr17-2027, PyKit's pull request 17 tested for
+# 2027, runs it too. `ninja mutate` runs by hand, for a major release. Upstream's check.yml is left
 # as it is.
 name: WPILib 2027
 
 on:
   push:
-    branches: [wpilib-2027]
+    branches: [wpilib-2027, pr17-2027]
   workflow_dispatch:
 
 # A newer push to the branch cancels the run it replaces
@@ -41,11 +42,11 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('tests/e2e/java/*.gradle', 'tests/e2e/java/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ hashFiles('tests/e2e/java/*.gradle', 'examples/sim_replay/java/*.gradle', 'tests/e2e/java/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
       - name: ninja check
         run: |
-          chmod +x tests/e2e/java/gradlew
+          chmod +x tests/e2e/java/gradlew examples/sim_replay/java/gradlew
           ninja check
 
   mutate:
@@ -70,7 +71,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('tests/e2e/java/*.gradle', 'tests/e2e/java/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ hashFiles('tests/e2e/java/*.gradle', 'examples/sim_replay/java/*.gradle', 'tests/e2e/java/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
       - name: ninja mutate
         run: |

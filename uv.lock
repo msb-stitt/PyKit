@@ -369,6 +369,18 @@ wheels = [
 ]
 
 [[package]]
+name = "pytest-order"
+version = "1.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pytest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/97/d8/82a5dc2aad3392f66c9741960fcbeeb45dd4d62eedb218aed6c52eea36eb/pytest_order-1.5.0.tar.gz", hash = "sha256:96acd7587b5a2855dcaa4a898288103d202894a61afd813adbc9b77aab04d90d", size = 54136, upload-time = "2026-06-13T05:39:41.636Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fd/5c/bd6a85b44beb8bd74c0e86ab699ef0e096e260dc90458b84fc54c28e4335/pytest_order-1.5.0-py3-none-any.whl", hash = "sha256:667ba2b7303fe2c529848663e0a41dfb0cc4d64f09f87272e4a9a1751efb52b2", size = 16634, upload-time = "2026-06-13T05:39:40.431Z" },
+]
+
+[[package]]
 name = "pytest-reraise"
 version = "2.1.2"
 source = { registry = "https://pypi.org/simple" }
@@ -678,6 +690,7 @@ dev = [
     { name = "coverage" },
     { name = "mutmut" },
     { name = "pytest" },
+    { name = "pytest-order" },
 ]
 
 [package.metadata]
@@ -696,6 +709,7 @@ dev = [
     { name = "coverage", specifier = "==7.18.0" },
     { name = "mutmut", specifier = "==3.10.0" },
     { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-order", specifier = "==1.5.0" },
 ]
 
 [[package]]

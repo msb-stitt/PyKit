@@ -1,0 +1,133 @@
+// The Java half of PyKit's minimal sim-and-replay pair: the robot on AdvantageKit and WPILib 2027.
+// `./gradlew test` simulates the robot and logs it; `./gradlew replay` runs the robot's main with
+// AKIT_LOG_PATH set, as AdvantageKit runs a replay. ../run.py runs both and compares the logs.
+
+import org.gradle.internal.os.OperatingSystem
+
+plugins {
+    id 'java'
+    id 'org.wpilib.WPILibRepositoriesPlugin' version '2027.0.0'
+}
+
+def wpilibVersion = '2027.0.0-alpha-7'
+def akitVersion = '27.0.0-alpha-7'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    // WPILib's and AdvantageKit's artifacts are on their own repositories, not on Maven Central,
+    // which answers a request for one with 404, or with 429 Too Many Requests, failing the build
+    mavenCentral {
+        content {
+            excludeGroupByRegex 'org\\.wpilib(\\..*)?'
+            excludeGroupByRegex 'org\\.littletonrobotics(\\..*)?'
+        }
+    }
+    maven { url = 'https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/' }
+}
+wpilibRepositories.addAllReleaseRepositories(project)
+
+dependencies {
+    // AdvantageKit's release, as its vendordep AdvantageKit.json names it
+    implementation "org.littletonrobotics.akit:akit-java:$akitVersion"
+    annotationProcessor "org.littletonrobotics.akit:akit-autolog:$akitVersion"
+    [
+        'wpilibj',
+        'wpiutil',
+        'wpimath',
+        'wpiunits',
+        'ntcore',
+        'hal',
+        'datalog',
+        'cscore',
+        'cameraserver',
+        'tunables',
+        'telemetry'
+    ].each { lib ->
+        implementation "org.wpilib.${lib}:${lib}-java:${wpilibVersion}"
+    }
+    implementation 'org.ejml:ejml-simple:0.44.0'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.15.2'
+    implementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+    implementation 'us.hebi.quickbuf:quickbuf-runtime:1.4'
+    implementation 'io.avaje:avaje-jsonb:3.11'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// The robot runs WPILib's HAL, NetworkTables and data log in simulation, and AdvantageKit's
+// wpilibio, so the JVM loads their JNI libraries for this desktop.
+def nativesClassifier = {
+    def os = OperatingSystem.current()
+    def arch = System.getProperty('os.arch')
+    if (os.isMacOsX()) {
+        return 'osxuniversal'
+    }
+    if (os.isWindows()) {
+        return 'windowsx86-64'
+    }
+    return (arch == 'aarch64' || arch == 'arm64') ? 'linuxarm64' : 'linuxx86-64'
+}()
+
+configurations {
+    natives
+}
+
+dependencies {
+    [
+        'wpiutil',
+        'wpinet',
+        'ntcore',
+        'wpimath',
+        'hal',
+        'datalog',
+        'telemetry',
+        'tunables'
+    ].each { lib ->
+        natives "org.wpilib.${lib}:${lib}-cpp:${wpilibVersion}:${nativesClassifier}@zip"
+    }
+    natives "org.littletonrobotics.akit:akit-wpilibio:${akitVersion}:${nativesClassifier}@zip"
+    // wpilibio links MrcLib, at the version AdvantageKit's native build names
+    natives "org.wpilib.mrclib:mrclib-cpp:2027.1.0-alpha-1-116-g5288562:${nativesClassifier}@zip"
+}
+
+def nativesDir = layout.buildDirectory.dir('natives')
+
+tasks.register('extractNatives', Sync) {
+    from(configurations.natives.collect { zipTree(it) }) {
+        include '**/shared/*'
+        exclude '**/*.debug', '**/*.pdb'
+        eachFile { it.path = it.name }
+    }
+    includeEmptyDirs = false
+    into nativesDir
+}
+
+def useNatives = { task ->
+    task.dependsOn 'extractNatives'
+    task.systemProperty 'java.library.path', nativesDir.get().asFile.absolutePath
+    task.environment 'LD_LIBRARY_PATH', nativesDir.get().asFile.absolutePath
+}
+
+test {
+    useNatives(it)
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+        showStandardStreams = true
+    }
+}
+
+tasks.register('replay', JavaExec) {
+    useNatives(it)
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'simreplay.Main'
+    workingDir = projectDir
+}
