@@ -1,0 +1,68 @@
+# Status: controlling. The checks of pr17-tests, as its workflow runs them: upstream's black, pylint
+# and mypy, as its check.yml runs them, mypy not reading the environments in build/, and the minimal
+# sim-and-replay pair of examples/sim_replay on WPILib 2026 and this branch's PyKit, the head of
+# PyKit's pull request 17.
+#
+# The Python half runs on Python 3.14 with pyfrc 2026.0.3, its isolated tests one at a time, and
+# with spiresRobot2026's pyfrc, at the commit pull request 17 names. The Java half runs on
+# AdvantageKit 26.0.2. Each replay is held to the cycles its library's replay runs, and `robotpy
+# sim`'s replay to exit 1, as WPILib 2026 exits a robot whose startCompetition returns. `ninja
+# baseline` runs the Python half on PyKit 1.0.5, the pull request's base, whose replay fails.
+# The checks and the halves run on each call; the environments are made once.
+
+pyfrc_spires = pyfrc @ git+https://github.com/msb-stitt/spiresRobot2026@4176264#subdirectory=examples/pyfrc
+pythonpath =
+sim_exit = 1
+
+rule lint
+  command = uvx black --check . && uvx pylint $$(git ls-files '*.py') && uvx mypy . --exclude '^build/'
+
+rule venv
+  command = uv venv -q --allow-existing -p 3.14 $dir && uv pip install -q -p $dir/bin/python wpilib==2026.2.2 pytest-order "$pyfrc" -e . && touch $out
+
+rule pykit105
+  command = mkdir -p $dir && git archive 5d70664 src | tar -x -C $dir && touch $out
+
+rule half
+  command = PYTHONPATH=$pythonpath SIM_REPLAY_EXPECT="$expect" SIM_REPLAY_SIM_EXIT=$sim_exit $dir/bin/python examples/sim_replay/run.py $half $options
+  pool = console
+
+build build/lint.ok: lint
+build build/venv-pyfrc.ok: venv
+  dir = build/venv-pyfrc
+  pyfrc = pyfrc==2026.0.3
+build build/venv-spires.ok: venv
+  dir = build/venv-spires
+  pyfrc = $pyfrc_spires
+build build/pykit-1.0.5.ok: pykit105
+  dir = build/pykit-1.0.5
+
+build build/python-pyfrc.ok: half | build/venv-pyfrc.ok build/lint.ok
+  dir = build/venv-pyfrc
+  half = python
+  options = -j 1
+  expect = every cycle
+build build/python-spires.ok: half | build/venv-spires.ok build/python-pyfrc.ok
+  dir = build/venv-spires
+  half = python
+  expect = every cycle
+build build/java.ok: half | build/venv-spires.ok build/python-spires.ok
+  dir = build/venv-spires
+  half = java
+  expect = every cycle but the last
+
+build build/baseline-pyfrc.ok: half | build/venv-pyfrc.ok build/pykit-1.0.5.ok
+  dir = build/venv-pyfrc
+  pythonpath = $$PWD/build/pykit-1.0.5/src
+  half = python
+  options = -j 1
+  expect = every cycle
+build build/baseline-spires.ok: half | build/venv-spires.ok build/pykit-1.0.5.ok build/baseline-pyfrc.ok
+  dir = build/venv-spires
+  pythonpath = $$PWD/build/pykit-1.0.5/src
+  half = python
+  expect = every cycle
+
+build check: phony build/lint.ok build/python-pyfrc.ok build/python-spires.ok build/java.ok
+build baseline: phony build/baseline-pyfrc.ok build/baseline-spires.ok
+default check
