@@ -1118,10 +1118,13 @@ def test_robot_loop_ends_with_its_notifier() -> None:
 
 
 @pytest.mark.usefixtures("logger")
-def test_robot_loop_ends_the_logger_when_it_raises() -> None:
+def test_robot_loop_ends_the_logger_when_it_raises(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """A loop ended by its user code's exception ends the Logger, giving the clock back to WPILib,
     as AdvantageKit's does, and passes the exception on; Ctrl-C ends a loop as such an exception
-    does, and a time source left on the Logger crashes the program at its exit."""
+    does, and a time source left on the Logger crashes the program at its exit. The loop did not
+    reach a replay's end, whatever an earlier one did."""
 
     class Robot(LoggedRobot):
         def robot_periodic(self) -> None:
@@ -1129,12 +1132,44 @@ def test_robot_loop_ends_the_logger_when_it_raises() -> None:
 
     robot = Robot()
     robot.useTiming = False
+    monkeypatch.setattr(LoggedRobot, "replayEnded", True)
     Logger.start()
     with pytest.raises(RuntimeError, match="user code"):
         robot.start_competition()
     assert not Logger.running
+    assert not LoggedRobot.replayEnded
     assert Logger.getTimestamp() <= wpilib.RobotController.get_monotonic_time()
     robot.end_competition()
+
+
+@pytest.mark.usefixtures("logger")
+def test_robot_main_ends_well_at_the_replays_end(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A robot program whose replay reached its log's end ends well, as AdvantageKit's exits 0,
+    where RobotPy takes a start_competition that returns for a failure; any other end is
+    RobotPy's."""
+    started: list[type] = []
+    monkeypatch.setattr(LoggedRobot, "replayEnded", False)
+
+    def main(robotClass: type) -> bool:
+        started.append(robotClass)
+        robot = robotClass()
+        robot.useTiming = False
+        Logger.setReplaySource(_Replay(1))
+        Logger.start()
+        robot.start_competition()
+        # The robot's notifier ends with it, as a robot program's does
+        robot.end_competition()
+        return False
+
+    monkeypatch.setattr(wpilib.RobotBase, "main", main)
+    assert LoggedRobot.main(LoggedRobot) is True
+    assert started == [LoggedRobot]
+    # A program whose start_competition ended otherwise, as one starting again sets it
+    LoggedRobot.replayEnded = False
+    monkeypatch.setattr(wpilib.RobotBase, "main", lambda robotClass: False)
+    assert LoggedRobot.main(LoggedRobot) is False
 
 
 def test_robot_period(monkeypatch: pytest.MonkeyPatch) -> None:

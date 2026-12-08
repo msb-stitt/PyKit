@@ -1,5 +1,5 @@
 import hal
-from wpilib import DriverStationBackend, IterativeRobotBase, RobotController
+from wpilib import DriverStationBackend, IterativeRobotBase, RobotBase, RobotController
 from wpiutil.sync import wait_for_object
 
 from pykit.logger import Logger
@@ -16,6 +16,8 @@ class LoggedRobot(IterativeRobotBase):
     """
 
     default_period = 0.02  # seconds
+    # Whether the last start_competition ended at its replay's log's end
+    replayEnded = False
 
     def __init__(self):
         """
@@ -28,6 +30,17 @@ class LoggedRobot(IterativeRobotBase):
         self._periodNs = int(self.get_period() * 1e9)
         self.notifier = hal.create_notifier()[0]
         hal.set_notifier_name(self.notifier, "LoggedRobot")
+
+    @staticmethod
+    def main(robot_cls: type) -> object:
+        """Runs the robot program as RobotBase.main does, as `robotpy sim` calls it.
+
+        A program whose replay reached its log's end ends well, as AdvantageKit's exits 0, where
+        RobotPy takes a start_competition that returns for a failure and exits 1. Any other end
+        is RobotPy's. `robotpy test` runs start_competition itself, and is not changed.
+        """
+        result = RobotBase.main(robot_cls)
+        return True if LoggedRobot.replayEnded else result
 
     def end_competition(self) -> None:
         """Called at the end of the competition to clean up resources.
@@ -46,6 +59,7 @@ class LoggedRobot(IterativeRobotBase):
         to inject logging and precise timing control.
         """
 
+        LoggedRobot.replayEnded = False
         Logger.startReciever()
 
         # However the loop ends, by the notifier, the replay's end or an exception, such as Ctrl-C's
@@ -84,6 +98,7 @@ class LoggedRobot(IterativeRobotBase):
                 periodicBeforeStart = RobotController.get_monotonic_time()
                 if Logger.periodicBeforeUser():
                     # The replay reached its log's end, where AdvantageKit's Logger ends too
+                    LoggedRobot.replayEnded = True
                     break
 
                 # Execute user periodic code and measure timing
