@@ -1,0 +1,70 @@
+# The fork's gate on wpilib-2027: `ninja check`, PyKit's own checks, the end-to-end tests' Java
+# runner on AdvantageKit's traces, then PyKit's tests against them with coverage, on each Python
+# PyKit supports. `ninja mutate` runs by hand, for a major release. Upstream's check.yml is left
+# as it is.
+name: WPILib 2027
+
+on:
+  push:
+    branches: [wpilib-2027]
+  workflow_dispatch:
+
+# A newer push to the branch cancels the run it replaces
+concurrency:
+  group: wpilib-2027-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  check:
+    if: github.event_name == 'push'
+    name: ninja check, Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    container: wpilib/systemcore-cross-debian:trixie
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.15']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - name: Install ninja
+        run: apt-get update && apt-get install -y ninja-build
+      - name: Make the Python environment
+        run: uv sync --python ${{ matrix.python }}
+      - name: Cache Gradle's downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('tests/e2e/java/*.gradle', 'tests/e2e/java/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+      - name: ninja check
+        run: |
+          chmod +x tests/e2e/java/gradlew
+          ninja check
+
+  mutate:
+    if: github.event_name == 'workflow_dispatch'
+    name: ninja mutate
+    runs-on: ubuntu-24.04
+    container: wpilib/systemcore-cross-debian:trixie
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - name: Install ninja
+        run: apt-get update && apt-get install -y ninja-build
+      - name: Make the Python environment
+        run: uv sync --python 3.15
+      - name: Cache Gradle's downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('tests/e2e/java/*.gradle', 'tests/e2e/java/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+      - name: ninja mutate
+        run: |
+          chmod +x tests/e2e/java/gradlew
+          ninja mutate
