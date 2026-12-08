@@ -19,7 +19,14 @@ java {
 }
 
 repositories {
-    mavenCentral()
+    // WPILib's and AdvantageKit's artifacts are on their own repositories, not on Maven Central,
+    // which answers a request for one with 404, or with 429 Too Many Requests, failing the build
+    mavenCentral {
+        content {
+            excludeGroupByRegex 'org\\.wpilib(\\..*)?'
+            excludeGroupByRegex 'org\\.littletonrobotics(\\..*)?'
+        }
+    }
     maven { url = 'https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/' }
 }
 wpilibRepositories.addAllReleaseRepositories(project)
