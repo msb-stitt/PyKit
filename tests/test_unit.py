@@ -299,11 +299,11 @@ def test_reader_records(tmp_path: Path) -> None:
 def test_writer_cannot_make_its_folder(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A folder that cannot be made leaves the writer closed, and a table put to it is
-    dropped."""
-    locked = tmp_path / "locked"
-    locked.mkdir(mode=0o500)
-    writer = WPILOGWriter(path=str(locked / "logs"))
+    """A folder that cannot be made, under a file, leaves the writer closed, and a table put to
+    it is dropped."""
+    blocker = tmp_path / "file"
+    blocker.write_text("")
+    writer = WPILOGWriter(path=str(blocker / "logs"))
     writer.start()
     writer.putTable(LogTable(0))
     assert "Failed to create log folder" in capsys.readouterr().out
@@ -313,10 +313,10 @@ def test_writer_cannot_make_its_folder(
 def test_writer_cannot_open_its_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A file that cannot be made leaves the writer closed."""
-    locked = tmp_path / "locked"
-    locked.mkdir(mode=0o500)
-    writer = WPILOGWriter(str(locked / "a.wpilog"))
+    """A file that cannot be made, its folder a file, leaves the writer closed."""
+    blocker = tmp_path / "file"
+    blocker.write_text("")
+    writer = WPILOGWriter(str(blocker / "a.wpilog"))
     writer.start()
     assert "Failed to open WPILOG file" in capsys.readouterr().out
     assert not writer.isOpen

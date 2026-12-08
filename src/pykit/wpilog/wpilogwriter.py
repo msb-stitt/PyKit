@@ -99,7 +99,7 @@ class WPILOGWriter(LogDataReciever):
         if not os.path.exists(self.folder):
             try:
                 os.makedirs(self.folder)
-            except PermissionError as e:
+            except OSError as e:
                 print(f"[WPILogWriter] Failed to create log folder! ({e})")
                 return
 
